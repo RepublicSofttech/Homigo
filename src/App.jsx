@@ -35,43 +35,70 @@ import PartnerJoin from "./pages/public/PartnerJoin";
 import { About, Offers } from "./pages/public/Static";
 
 const partnerMenu = [
-  { to: "/partner", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/partner/requests", label: "Job requests", icon: BellRing },
-  { to: "/partner/bookings", label: "Bookings", icon: CalendarCheck },
-  { to: "/partner/team", label: "Team", icon: UsersIcon },
-  { to: "/partner/rate-card", label: "Rate card", icon: ListChecks },
-  { to: "/partner/earnings", label: "Earnings", icon: Wallet },
-  { to: "/partner/subscription", label: "Subscription", icon: CreditCard },
-  { to: "/partner/offers", label: "Offers", icon: Tag },
-  { to: "/partner/reviews", label: "Reviews", icon: Star },
-  { to: "/partner/onboarding", label: "Business profile", icon: Briefcase },
-  { to: "/partner/notifications", label: "Notifications", icon: Bell },
-  { to: "/partner/support", label: "Support", icon: Headphones },
+  { section: "Overview", items: [
+    { to: "/partner", label: "Dashboard", icon: LayoutDashboard, end: true },
+  ] },
+  { section: "Jobs", items: [
+    { to: "/partner/requests", label: "Job requests", icon: BellRing },
+    { to: "/partner/bookings", label: "Bookings", icon: CalendarCheck },
+    { to: "/partner/team", label: "Team", icon: UsersIcon },
+  ] },
+  { section: "Business", items: [
+    { to: "/partner/rate-card", label: "Rate card", icon: ListChecks },
+    { to: "/partner/offers", label: "Offers", icon: Tag },
+    { to: "/partner/reviews", label: "Reviews", icon: Star },
+    { to: "/partner/onboarding", label: "Business profile", icon: Briefcase },
+  ] },
+  { section: "Money", items: [
+    { to: "/partner/earnings", label: "Earnings", icon: Wallet },
+    { to: "/partner/subscription", label: "Subscription", icon: CreditCard },
+  ] },
+  { section: "Help", items: [
+    { to: "/partner/notifications", label: "Notifications", icon: Bell },
+    { to: "/partner/support", label: "Support", icon: Headphones },
+  ] },
 ];
 
 const coworkerMenu = [
-  { to: "/coworker", label: "My jobs", icon: ClipboardList, end: true },
-  { to: "/coworker/notifications", label: "Notifications", icon: Bell },
-  { to: "/coworker/support", label: "Support", icon: Headphones },
+  { section: "Work", items: [
+    { to: "/coworker", label: "My jobs", icon: ClipboardList, end: true },
+  ] },
+  { section: "Help", items: [
+    { to: "/coworker/notifications", label: "Notifications", icon: Bell },
+    { to: "/coworker/support", label: "Support", icon: Headphones },
+  ] },
 ];
 
 const adminMenu = [
-  { to: "/admin", label: "Dashboard", icon: BarChart3, end: true },
-  { to: "/admin/verification", label: "Verification", icon: BadgeCheck },
-  { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
-  { to: "/admin/partners", label: "Partners", icon: Briefcase },
-  { to: "/admin/coworkers", label: "Coworkers", icon: UsersIcon },
-  { to: "/admin/catalogue", label: "Catalogue", icon: Wrench },
-  { to: "/admin/plans", label: "Plans", icon: CreditCard },
-  { to: "/admin/offers", label: "Offers", icon: Tag },
-  { to: "/admin/finance", label: "Finance", icon: Wallet },
-  { to: "/admin/reviews", label: "Reviews", icon: Star },
-  { to: "/admin/testimonials", label: "Testimonials", icon: Quote },
-  { to: "/admin/tickets", label: "Support tickets", icon: Headphones },
-  { to: "/admin/chats", label: "Chat sessions", icon: MessagesSquare },
-  { to: "/admin/users", label: "Users & staff", icon: UserCog },
-  { to: "/admin/settings", label: "Settings", icon: SettingsIcon },
-  { to: "/admin/audit", label: "Audit logs", icon: ShieldCheck },
+  { section: "Overview", items: [
+    { to: "/admin", label: "Dashboard", icon: BarChart3, end: true },
+  ] },
+  { section: "Operations", items: [
+    { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
+    { to: "/admin/verification", label: "Verification", icon: BadgeCheck },
+    { to: "/admin/partners", label: "Partners", icon: Briefcase },
+    { to: "/admin/coworkers", label: "Coworkers", icon: UsersIcon },
+  ] },
+  { section: "Catalogue & pricing", items: [
+    { to: "/admin/catalogue", label: "Catalogue", icon: Wrench },
+    { to: "/admin/plans", label: "Plans", icon: CreditCard },
+    { to: "/admin/offers", label: "Offers", icon: Tag },
+  ] },
+  { section: "Finance", items: [
+    { to: "/admin/finance", label: "Finance", icon: Wallet },
+  ] },
+  { section: "Customers & content", items: [
+    { to: "/admin/tickets", label: "Support tickets", icon: Headphones },
+    { to: "/admin/chats", label: "Chat sessions", icon: MessagesSquare },
+    { to: "/admin/reviews", label: "Reviews", icon: Star },
+    { to: "/admin/testimonials", label: "Testimonials", icon: Quote },
+  ] },
+  { section: "System", items: [
+    { to: "/admin/users", label: "Users & staff", icon: UserCog },
+    { to: "/admin/settings", label: "Settings", icon: SettingsIcon },
+    { to: "/admin/audit", label: "Audit logs", icon: ShieldCheck },
+    { to: "/admin/notifications", label: "Notifications", icon: Bell },
+  ] },
 ];
 
 const NotFound = () => <div className="mx-auto max-w-xl p-10"><Empty title="Page not found" text="The page you are looking for does not exist." /></div>;
@@ -97,7 +124,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      <Route path="partner" element={<RequireAuth roles={["partner"]}><PanelLayout menu={partnerMenu} title="Partner panel" /></RequireAuth>}>
+      <Route path="partner" element={<RequireAuth roles={["partner"]}><PanelLayout menu={partnerMenu} title="Partner panel" notificationsPath="/partner/notifications" accountPath="/partner/onboarding" /></RequireAuth>}>
         <Route index element={<PartnerDashboard />} />
         <Route path="onboarding" element={<Onboarding />} />
         <Route path="requests" element={<JobRequests />} />
@@ -113,14 +140,14 @@ export default function App() {
         <Route path="support" element={<Support admin={false} />} />
       </Route>
 
-      <Route path="coworker" element={<RequireAuth roles={["coworker"]}><PanelLayout menu={coworkerMenu} title="Professional app" /></RequireAuth>}>
+      <Route path="coworker" element={<RequireAuth roles={["coworker"]}><PanelLayout menu={coworkerMenu} title="Professional app" notificationsPath="/coworker/notifications" /></RequireAuth>}>
         <Route index element={<Jobs />} />
         <Route path="jobs/:id" element={<BookingDetail />} />
         <Route path="notifications" element={<Notifications embedded />} />
         <Route path="support" element={<Support />} />
       </Route>
 
-      <Route path="admin" element={<RequireAuth roles={["admin"]}><PanelLayout menu={adminMenu} title="Admin panel" /></RequireAuth>}>
+      <Route path="admin" element={<RequireAuth roles={["admin"]}><PanelLayout menu={adminMenu} title="Admin panel" notificationsPath="/admin/notifications" /></RequireAuth>}>
         <Route index element={<AdminDashboard />} />
         <Route path="verification" element={<Verification />} />
         <Route path="bookings" element={<BookingList title="All bookings" basePath="/admin/bookings" showCustomer showPartner statusFilter />} />
@@ -138,6 +165,7 @@ export default function App() {
         <Route path="users" element={<Users />} />
         <Route path="settings" element={<Settings />} />
         <Route path="audit" element={<AuditLogs />} />
+        <Route path="notifications" element={<Notifications embedded />} />
       </Route>
     </Routes>
   );

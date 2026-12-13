@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { api, errorMessage, listOf } from "../../api/client";
 import CrudPage from "../../components/ui/CrudPage";
@@ -287,7 +288,20 @@ export function ReviewsModeration() {
 }
 
 export function Users() {
-  return <CrudPage title="Users & staff" subtitle="Create admin staff with a role and password; customers/partners/coworkers log in with OTP" endpoint="/admin/users/" queryParams="?page_size=200" canDelete={false}
+  // Dashboard "Customers" card opens /admin/users?user_type=customer
+  const [params, setParams] = useSearchParams();
+  const type = params.get("user_type") || "all";
+  return (
+    <div>
+      <Tabs tabs={["all", "customer", "partner", "coworker", "admin"]} value={type}
+        onChange={(v) => setParams(v === "all" ? {} : { user_type: v }, { replace: true })} />
+      <UsersTable type={type} />
+    </div>
+  );
+}
+
+function UsersTable({ type }) {
+  return <CrudPage title="Users & staff" subtitle="Create admin staff with a role and password; customers/partners/coworkers log in with OTP" endpoint="/admin/users/" queryParams={`?page_size=200${type !== "all" ? `&user_type=${type}` : ""}`} canDelete={false}
     columns={[{ key: "full_name", label: "Name" }, { key: "phone", label: "Phone" }, { key: "user_type", label: "Type", render: (r) => titleCase(r.user_type) }, { key: "admin_role", label: "Admin role", render: (r) => titleCase(r.admin_role) }, { key: "is_active", label: "Active", render: (r) => <Badge status={r.is_active ? "active" : "inactive"} /> }, { key: "date_joined", label: "Joined", render: (r) => dateOnly(r.date_joined) }]}
     fields={[
       { name: "phone", label: "Phone", required: true }, { name: "first_name", label: "First name" }, { name: "last_name", label: "Last name" }, { name: "email", label: "Email", type: "email" },
