@@ -1,8 +1,9 @@
-import { Bell, Home, LogOut, MapPin, Menu, User, X } from "lucide-react";
+import { Bell, Home, LogOut, MapPin, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SocialRail, SocialRow } from "../marketing/Social";
 import toast from "react-hot-toast";
+import Avatar from "../Avatar";
 import { homePathFor, useAuth } from "../../context/AuthContext";
 import { CITIES, useLocation2 } from "../../context/LocationContext";
 import { Modal } from "../ui";
@@ -110,8 +111,8 @@ export default function PublicLayout() {
                 {user.user_type !== "customer" ? (
                   <Link to={homePathFor(user)} className="btn-primary btn-sm">Open panel</Link>
                 ) : (
-                  <Link to="/account" className="rounded-lg p-2 hover:bg-slate-100" aria-label="Account">
-                    <User className="h-5 w-5" />
+                  <Link to="/account" className="rounded-full p-1 hover:bg-slate-100" aria-label="Account">
+                    <Avatar user={user} />
                   </Link>
                 )}
                 <button
@@ -163,7 +164,7 @@ export default function PublicLayout() {
             <Link to="/how-it-works" className="block py-1 hover:text-white">How it works</Link>
             <Link to="/offers" className="block py-1 hover:text-white">Offers</Link>
             <Link to="/faq" className="block py-1 hover:text-white">FAQs</Link>
-            <Link to="/support" className="block py-1 hover:text-white">Help & support</Link>
+            <Link to="/contact" className="block py-1 hover:text-white">Contact us</Link>
           </div>
           <div className="text-sm">
             <p className="mb-2 font-semibold text-white">For partners</p>
@@ -176,9 +177,9 @@ export default function PublicLayout() {
           <div className="text-sm">
             <p className="mb-2 font-semibold text-white">Company</p>
             <Link to="/about" className="block py-1 hover:text-white">About us</Link>
-            <p className="py-1">Terms & Conditions</p>
-            <p className="py-1">Privacy Policy</p>
-            <p className="py-1">Cancellation & Refund</p>
+            <Link to="/terms" className="block py-1 hover:text-white">Terms & Conditions</Link>
+            <Link to="/privacy" className="block py-1 hover:text-white">Privacy Policy</Link>
+            <Link to="/refund-policy" className="block py-1 hover:text-white">Cancellation & Refund</Link>
             <Link to="/staff/login" className="block py-1 text-slate-500 hover:text-white">Staff login</Link>
           </div>
         </div>
