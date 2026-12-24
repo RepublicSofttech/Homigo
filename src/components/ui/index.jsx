@@ -25,6 +25,15 @@ export function PageLoader() {
   );
 }
 
+/** Grey placeholder tiles while a grid loads: no jump when the real cards arrive. */
+export function SkeletonGrid({ count = 8, className = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" }) {
+  return (
+    <div className={`grid gap-3 sm:gap-4 ${className}`} role="status" aria-label="Loading">
+      {Array.from({ length: count }, (_, i) => <div key={i} className="skeleton h-40" />)}
+    </div>
+  );
+}
+
 export function Empty({ title = "Nothing here yet", text, action }) {
   return (
     <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
@@ -84,8 +93,8 @@ export function Modal({ open, onClose, title, children, wide }) {
   // Portal to <body>: a parent with backdrop-blur/transform (e.g. the sticky header) would otherwise
   // trap this fixed overlay inside its own box and clip it.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-16" onClick={onClose}>
-      <div className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl bg-white shadow-xl`} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-16 animate-fade" onClick={onClose}>
+      <div className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} animate-rise rounded-2xl bg-white shadow-xl`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h3 className="font-semibold text-slate-900">{title}</h3>
           <button onClick={onClose} className="rounded p-1 hover:bg-slate-100" aria-label="Close">

@@ -4,18 +4,28 @@
 
 @layer base {
   body { @apply bg-slate-50 text-slate-800 antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-brand-600; }
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
   .btn-secondary { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
   .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
   .btn-success { @apply btn bg-emerald-600 text-white hover:bg-emerald-700; }
   .btn-sm { @apply px-3 py-1.5 text-xs; }
-  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
+  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition-colors duration-150 focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
   .label { @apply mb-1 block text-sm font-medium text-slate-700; }
-  .card { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
-  .table-th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .card { @apply rounded-2xl border border-slate-200 bg-white p-5; }
+  .table-th { @apply px-3 py-2 text-left text-xs font-semibold text-slate-500; }
   .table-td { @apply px-3 py-2 text-sm text-slate-700; }
+  /* The one gradient in the app: site header + page heroes. It runs left to right so the header and the hero join without a seam. */
+  .bg-hero { background: linear-gradient(90deg, #2a2348 0%, #6e3058 58%, #8c3e2a 100%); }
+  .skeleton { @apply animate-pulse rounded-2xl bg-slate-200/70; }
+}
+
+/* Motion uses opacity and transform only, so it stays smooth on low-end phones. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

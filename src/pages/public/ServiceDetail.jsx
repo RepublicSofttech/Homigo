@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BadgeCheck, BellRing, Briefcase, Check, CheckCircle2, Clock, MapPin, Minus, Plus, ShieldCheck, Star, Users, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { api, errorMessage } from "../../api/client";
 import AddressForm from "../../components/AddressForm";
@@ -41,7 +41,7 @@ function ServiceReviews({ id }) {
         <>
           <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
             <div className="text-center sm:w-32">
-              <p className="text-4xl font-extrabold">{data.average}</p>
+              <p className="text-4xl font-bold">{data.average}</p>
               <Stars value={data.average} />
               <p className="mt-1 text-xs text-slate-500">{data.count} review{data.count > 1 ? "s" : ""}</p>
             </div>
@@ -145,7 +145,9 @@ export default function ServiceDetail() {
   // "nearest" = send to the nearest verified pros, first to accept gets it (gap P1); "choose" = pick a provider
   const [visitOnly, setVisitOnly] = useState(false);
   const [qty, setQty] = useState({});
-  const [day, setDay] = useState(todayISO());
+  const [params] = useSearchParams();
+  // ?day= comes from the home page; ignore anything outside the 7 days we offer
+  const [day, setDay] = useState(() => (Array.from({ length: 7 }, (_, i) => todayISO(i)).includes(params.get("day")) ? params.get("day") : todayISO()));
   const [slot, setSlot] = useState(null);
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");

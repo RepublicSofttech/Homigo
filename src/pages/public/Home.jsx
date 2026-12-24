@@ -1,61 +1,60 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight, BadgeCheck, CalendarCheck, CheckCircle2, Clock, CreditCard, Gift, KeyRound, MapPin, ReceiptText,
-  Search, ShieldCheck, Star, ThumbsUp, UserCheck, Wrench,
-} from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, MapPin, Star } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, listOf } from "../../api/client";
-import AppDownload from "../../components/marketing/AppDownload";
-import BookingWheel from "../../components/marketing/BookingWheel";
 import Testimonials from "../../components/marketing/Testimonials";
 import { CountUp, Faq, Reveal } from "../../components/Reveal";
+import ServiceCard, { serviceLink } from "../../components/ServiceCard";
+import { SkeletonGrid } from "../../components/ui";
 import { FAQS } from "../../content/faqs";
-import { PageLoader } from "../../components/ui";
 import { useLocation2 } from "../../context/LocationContext";
-import { money, plural } from "../../lib/format";
-import { iconFor } from "../../lib/icons";
 import { usePageMeta } from "../../hooks/usePublic";
+import { money, todayISO } from "../../lib/format";
 
-export function ServiceCard({ s }) {
-  const Icon = iconFor(s.icon || s.category_icon);
-  return (
-    <Link to={`/services/${s.id}`} className="card group flex h-full flex-col gap-3 transition hover:-translate-y-1 hover:border-brand-200 hover:shadow-lg">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white"><Icon className="h-5 w-5" /></div>
-      <div>
-        <p className="font-semibold text-slate-900 group-hover:text-brand-700">{s.name}</p>
-        <p className="text-xs text-slate-500">{s.category_name}</p>
-      </div>
-      {s.starting_price && <p className="mt-auto text-sm text-slate-600">Starts at <b>{money(s.starting_price)}</b></p>}
-    </Link>
-  );
-}
+const AppDownload = lazy(() => import("../../components/marketing/AppDownload"));
 
 const QUICK_SEARCHES = ["Tap leak", "AC service", "Deep cleaning", "Maid", "Electrician"];
 
-
-const WHY = [
-  [ShieldCheck, "Verified professionals", "Every partner passes business KYC. Every pro is ID-verified before their first job."],
-  [ReceiptText, "Upfront, fair pricing", "See the full price before you book. No surprise charges — extra work needs your OK."],
-  [KeyRound, "OTP-secured visits", "Jobs start and finish only with your OTP, so you always stay in control."],
-  [BadgeCheck, "Service warranty", "Something not right? Many services come with a warranty — we'll make it right."],
-  [CreditCard, "Pay your way", "Pay after the service in cash or UPI, or pay online securely."],
-  [Wrench, "Pro brings the kit", "For many services the pro brings their own tools and supplies — just book and relax."],
+const STEPS = [
+  ["Tell us the job", "Pick a service and a time. You see the price before you book."],
+  ["A verified pro accepts", "The nearest partner takes the job, or you choose one by rating and distance."],
+  ["Work starts with your OTP", "Share it only when the pro is at your door. Extra work needs your approval."],
+  ["Pay when it is done", "Cash, UPI or online. Then rate the job."],
 ];
 
+const WHY = [
+  ["Checked before they come", "Every partner passes business KYC. Every pro is ID-verified before their first job."],
+  ["The price you saw", "You see the full price before you book. Extra work is added only after you say yes."],
+  ["You hold the OTP", "A job starts and finishes only with your OTP."],
+  ["Warranty on many services", "Something not right? Tell us and we will make it right."],
+  ["Pay your way", "Cash or UPI after the service, or pay online."],
+  ["The pro brings the kit", "For many services the pro carries the tools and supplies."],
+];
 
-function SectionTitle({ eyebrow, title, subtitle, action }) {
+/** Photos by kind of service. A service with no photo here gets an icon card. */
+const PHOTOS = [
+  [/plumb|tap|pipe/i, "/images/plumber.webp", "Gloved hands joining a pipe"],
+  [/clean/i, "/images/cleaning.webp", "Yellow glove holding a spray bottle"],
+];
+
+function SectionTitle({ title, subtitle, action }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
       <div className="max-w-2xl">
-        {eyebrow && <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">{eyebrow}</p>}
-        <h2 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">{title}</h2>
+        <h2 className="text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">{title}</h2>
         {subtitle && <p className="mt-2 text-slate-600">{subtitle}</p>}
       </div>
       {action}
     </div>
   );
 }
+
+const MoreLink = ({ to, children }) => (
+  <Link to={to} className="group inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700">
+    {children} <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+  </Link>
+);
 
 /** Real numbers only (from /public/stats/). Each stat appears once it crosses a meaningful threshold;
  *  the whole band stays hidden until at least 3 qualify, so a new platform never shows weak numbers. */
@@ -71,14 +70,14 @@ function StatsBand() {
   ].filter(Boolean);
   if (items.length < 3) return null;
   return (
-    <section className="bg-slate-950 py-14 text-white">
+    <section className="bg-slate-900 py-14 text-white">
       <div className={`mx-auto grid max-w-6xl gap-8 px-4 text-center sm:grid-cols-2 ${items.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         {items.slice(0, 4).map((s) => (
           <Reveal key={s.label}>
-            <p className="text-4xl font-extrabold text-white sm:text-5xl">
+            <p className="font-display text-4xl font-bold text-white sm:text-5xl">
               {s.rating ? <>{s.value}<Star className="ml-1 inline h-8 w-8 fill-accent-500 text-accent-500" /></> : <CountUp value={s.value} suffix={s.suffix || ""} />}
             </p>
-            <p className="mt-2 text-sm text-slate-400">{s.label}</p>
+            <p className="mt-2 text-sm text-slate-300">{s.label}</p>
           </Reveal>
         ))}
       </div>
@@ -86,117 +85,181 @@ function StatsBand() {
   );
 }
 
-export default function Home() {
-  usePageMeta();
+/** What + when. An exact service name opens its booking page; anything else ("tap leak") goes to search. The day is carried along. */
+function BookingCard({ services }) {
   const nav = useNavigate();
   const { location } = useLocation2();
-  const [q, setQ] = useState("");
+  const [what, setWhat] = useState("");
+  const [day, setDay] = useState(todayISO());
+  const days = [0, 1, 2].map((n) => {
+    const iso = todayISO(n);
+    return [iso, ["Today", "Tomorrow"][n] || new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long" })];
+  });
+  const submit = (e) => {
+    e.preventDefault();
+    const term = what.trim();
+    const match = services.find((s) => s.name.toLowerCase() === term.toLowerCase());
+    nav(match ? serviceLink(match, day) : `/services?${new URLSearchParams({ ...(term && { q: term }), day })}`);
+  };
+  return (
+    <form onSubmit={submit} className="relative -mt-20 grid gap-4 rounded-3xl border border-slate-200 bg-white p-5 lg:-mt-24 lg:grid-cols-[1.3fr_1.2fr_auto] lg:items-end lg:gap-6 lg:p-6">
+      <div>
+        <label htmlFor="what" className="text-sm text-slate-500">What needs fixing?</label>
+        <input id="what" list="home-services" autoComplete="off" value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Tap leak, AC service, maid"
+          className="h-12 w-full border-b-2 border-slate-900 bg-transparent font-display text-xl font-bold text-slate-900 outline-none transition-colors placeholder:font-semibold placeholder:text-slate-400 focus:border-brand-600" />
+        <datalist id="home-services">{services.map((s) => <option key={s.id} value={s.name} />)}</datalist>
+      </div>
+      <fieldset>
+        <legend className="mb-1.5 flex items-center gap-1 text-sm text-slate-500">When? <span className="ml-2 inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{location.name}</span></legend>
+        <div className="flex flex-wrap gap-2">
+          {days.map(([iso, label]) => (
+            <button key={iso} type="button" aria-pressed={day === iso} onClick={() => setDay(iso)}
+              className={`h-11 rounded-full px-4 text-sm font-semibold transition-[background-color,color,transform] duration-150 active:scale-95 ${day === iso ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <button className="btn-primary h-14 px-7 text-base">Find a pro <ArrowRight className="h-5 w-5" /></button>
+    </form>
+  );
+}
+
+/** One big golden tile, photo tiles where we have a photo, icon cards for the rest. All names and prices come from the API. */
+function ServiceTiles({ services }) {
+  const lead = services.find((s) => /electric/i.test(s.name)) || services[0];
+  const used = new Set();
+  const rest = services.filter((s) => s !== lead).map((s) => {
+    const photo = PHOTOS.find(([re, src]) => re.test(s.name) && !used.has(src));
+    if (photo) used.add(photo[1]);
+    return { s, photo };
+  }).sort((a, b) => !!b.photo - !!a.photo);
+  const price = (s) => s.starting_price && <>from <b>{money(s.starting_price)}</b></>;
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <Reveal className="col-span-2 lg:row-span-2">
+        <Link to={serviceLink(lead)} className="flex h-full min-h-48 flex-col justify-between rounded-3xl bg-accent-500 p-6 text-slate-900 transition-transform duration-200 hover:-translate-y-0.5 active:scale-[.99] sm:p-8">
+          <span className="font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl lg:text-6xl">{lead.name}</span>
+          <span className="flex items-end justify-between gap-4 pt-8 text-lg">
+            <span>{price(lead) || lead.category_name}</span>
+            <ArrowRight className="h-7 w-7 shrink-0" aria-hidden="true" />
+          </span>
+        </Link>
+      </Reveal>
+      {rest.map(({ s, photo }, i) => (
+        <Reveal key={s.id} delay={Math.min(i, 3) * 40} className={rest.length === 7 && i === 6 ? "col-span-2" : ""}>
+          {photo ? (
+            <Link to={serviceLink(s)} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-300 active:scale-[.98]">
+              <span className="block min-h-32 flex-1 overflow-hidden">
+                <img src={photo[1]} alt={photo[2]} width="560" height="420" loading="lazy" decoding="async" className="h-32 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-full" />
+              </span>
+              <span className="p-4">
+                <span className="block font-display text-lg font-bold leading-tight text-slate-900">{s.name}</span>
+                <span className="mt-1 block text-sm text-slate-600">{price(s) || s.category_name}</span>
+              </span>
+            </Link>
+          ) : rest.length === 7 && i === 6 ? (
+            <Link to={serviceLink(s)} className="flex h-full min-h-32 items-end justify-between gap-4 rounded-2xl bg-peach p-5 text-slate-900 transition-transform duration-200 hover:-translate-y-0.5 active:scale-[.99]">
+              <span className="font-display text-2xl font-bold leading-tight">{s.name}</span>
+              <span className="shrink-0">{price(s)}</span>
+            </Link>
+          ) : <ServiceCard s={s} />}
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
+/** Renders its children only when the visitor gets close, so the first load stays small. */
+function WhenNear({ children, minHeight }) {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return void setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "500px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const space = <div style={{ minHeight }} />;
+  return <div ref={ref}>{near ? <Suspense fallback={space}>{children}</Suspense> : space}</div>;
+}
+
+export default function Home() {
+  usePageMeta();
   const cats = useQuery({ queryKey: ["categories"], queryFn: () => api.get("/categories/").then((r) => r.data) });
   const services = useQuery({ queryKey: ["services", "home"], queryFn: () => api.get("/services/?page_size=8").then((r) => listOf(r.data)) });
   const offers = useQuery({ queryKey: ["offers"], queryFn: () => api.get("/offers/").then((r) => r.data) });
-  const search = (term) => nav(`/services?q=${encodeURIComponent(term)}`);
+  const list = services.data || [];
 
   return (
     <div className="overflow-x-clip">
-      {/* Hero */}
-      <section className="relative bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.18),transparent_55%)]" />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-5">
-          <Reveal className="min-w-0 lg:col-span-3">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-brand-100">
-              <MapPin className="h-3.5 w-3.5" /> Serving {location.name}
-            </p>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">
-              Trusted home services,<br className="hidden sm:block" /> <span className="text-accent-500">at your doorstep.</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-lg text-brand-100">Verified plumbers, electricians, cleaners, maids, guards and more — from the nearest partner in your area.</p>
-            <form onSubmit={(e) => { e.preventDefault(); search(q); }} className="mt-8 flex max-w-xl overflow-hidden rounded-2xl bg-white p-1.5 shadow-2xl">
-              <Search className="ml-3 mt-3 h-5 w-5 shrink-0 text-slate-400" />
-              <input className="min-w-0 flex-1 px-3 py-2.5 text-slate-800 outline-none" placeholder='Try "tap leak", "AC service", "maid"' value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search services" />
-              <button className="shrink-0 rounded-xl bg-accent-500 px-5 font-semibold text-white hover:bg-accent-600 sm:px-7">Search</button>
-            </form>
-            <div className="mt-4 flex flex-wrap gap-2">
+      {/* Hero. Not wrapped in Reveal: it must paint at once. */}
+      <section className="bg-hero text-white">
+        <div className="mx-auto grid max-w-6xl px-4 lg:grid-cols-[1.1fr_.9fr] lg:items-end lg:gap-10">
+          <div className="pb-6 pt-8 lg:pb-40 lg:pt-16">
+            <h1 className="text-[clamp(2.9rem,8vw,5.75rem)] font-bold leading-[.98]">Kaam bolo.<br />Ho jayega.</h1>
+            <p className="mt-4 max-w-md text-lg text-brand-100">Electricians, plumbers, cleaners and more. A verified pro from the nearest partner comes to your door.</p>
+            <div className="mt-5 hidden flex-wrap gap-2 sm:flex">
               {QUICK_SEARCHES.map((t) => (
-                <button key={t} type="button" onClick={() => search(t)} className="rounded-full border border-white/20 px-3 py-1 text-sm text-brand-100 transition hover:bg-white/10">{t}</button>
+                <Link key={t} to={`/services?q=${encodeURIComponent(t)}`} className="rounded-full border border-white/25 px-3 py-1.5 text-sm transition-colors hover:bg-white/10">{t}</Link>
               ))}
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-100">
-              <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" /> Verified professionals</span>
-              <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-emerald-300" /> Same-day slots</span>
-              <span className="flex items-center gap-2"><BadgeCheck className="h-4 w-4 text-emerald-300" /> Service warranty</span>
-            </div>
-          </Reveal>
-          <Reveal delay={150} className="hidden lg:col-span-2 lg:block">
-            <div className="relative mx-auto max-w-xs">
-              <div className="rounded-2xl bg-white p-5 text-slate-900 shadow-2xl">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Pro on the way</p>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700">RK</span>
-                  <div>
-                    <p className="font-semibold">Rakesh · Plumber</p>
-                    <p className="flex items-center gap-1 text-xs text-slate-500"><Star className="h-3 w-3 fill-accent-500 text-accent-500" /> 4.8 · ID verified</p>
-                  </div>
-                </div>
-                <div className="mt-4 space-y-2 text-sm">
-                  {[["Booking confirmed", true], ["Pro assigned", true], ["On the way", true], ["Start with OTP", false]].map(([t, done]) => (
-                    <p key={t} className={`flex items-center gap-2 ${done ? "text-slate-700" : "text-slate-400"}`}>
-                      <CheckCircle2 className={`h-4 w-4 ${done ? "text-emerald-500" : "text-slate-300"}`} />{t}
-                    </p>
-                  ))}
-                </div>
-                <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-center text-sm">Your start OTP <b className="ml-1 tracking-widest">4 8 2 1</b></div>
-              </div>
-              <p className="mt-4 text-center text-xs text-brand-200">Sample screen for illustration</p>
-            </div>
-          </Reveal>
+          </div>
+          <img src="/images/electrician.webp" srcSet="/images/electrician-480.webp 480w, /images/electrician.webp 740w" sizes="(min-width: 1024px) 500px, 100vw"
+            width="740" height="990" fetchpriority="high" alt="Electrician in a blue helmet checking a wiring panel"
+            className="h-72 w-full rounded-t-3xl object-cover object-[60%_18%] sm:h-96 lg:h-[500px]" />
         </div>
       </section>
+      <div className="mx-auto max-w-6xl px-4"><BookingCard services={list} /></div>
 
-      {/* Categories */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <Reveal><SectionTitle eyebrow="Categories" title="What do you need help with?" /></Reveal>
-        {cats.isLoading ? <PageLoader /> : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {(cats.data || []).map((c, i) => {
-              const Icon = iconFor(c.icon);
-              return (
-                <Reveal key={c.id} delay={i * 50}>
-                  <Link to={`/services?category=${c.id}`} className="group flex h-full flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center transition hover:-translate-y-1 hover:border-brand-200 hover:shadow-lg">
-                    <div className="rounded-2xl bg-brand-50 p-3.5 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white"><Icon className="h-6 w-6" /></div>
-                    <span className="text-sm font-semibold text-slate-800">{c.name}</span>
-                    <span className="text-xs text-slate-400">{plural(c.service_count, "service")}</span>
-                  </Link>
-                </Reveal>
-              );
-            })}
+      {/* Services */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+        <SectionTitle title="What do you need help with?" action={<MoreLink to="/services">All services</MoreLink>} />
+        {cats.data?.length > 0 && (
+          <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
+            {cats.data.map((c) => (
+              <Link key={c.id} to={`/services?category=${c.id}`} className="shrink-0 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700">{c.name}</Link>
+            ))}
           </div>
+        )}
+        {services.isLoading ? <SkeletonGrid /> : list.length > 0 ? <ServiceTiles services={list} /> : (
+          <p className="text-slate-600">{services.isError ? "Services could not load right now. Please try again in a moment." : "Services are being added. Please check back soon."}</p>
         )}
       </section>
 
-      <BookingWheel />
-
-      {/* Popular services */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <Reveal><SectionTitle eyebrow="Popular" title="Most booked services" action={<Link to="/services" className="text-sm font-semibold text-brand-600 hover:text-brand-700">View all →</Link>} /></Reveal>
-        {services.isLoading ? <PageLoader /> : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {(services.data || []).map((s, i) => <Reveal key={s.id} delay={i * 50}><ServiceCard s={s} /></Reveal>)}
-          </div>
-        )}
+      {/* How it works */}
+      <section className="bg-slate-900 py-14 text-white sm:py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <Reveal className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="max-w-xl text-3xl font-bold leading-tight sm:text-4xl">From “it broke” to “it works” in four steps</h2>
+            <Link to="/how-it-works" className="text-sm font-semibold text-accent-500 hover:underline">See the full process</Link>
+          </Reveal>
+          <ol className="mt-8 grid sm:grid-cols-2 sm:gap-x-8 lg:mt-12 lg:grid-cols-4">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} className="border-t border-white/20 py-5">
+                <Reveal delay={i * 60} className="flex gap-4 lg:block">
+                  <span className="font-display text-4xl font-bold leading-none text-accent-500 lg:text-5xl">{i + 1}</span>
+                  <div className="lg:mt-5"><h3 className="text-xl font-bold">{t}</h3><p className="mt-1 text-slate-300">{d}</p></div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* Offers */}
       {offers.data?.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pb-16">
-          <Reveal><SectionTitle eyebrow="Save more" title="Offers for you" action={<Link to="/offers" className="text-sm font-semibold text-brand-600 hover:text-brand-700">All offers →</Link>} /></Reveal>
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-20">
+          <SectionTitle title="Offers for you" action={<MoreLink to="/offers">All offers</MoreLink>} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {offers.data.slice(0, 3).map((o, i) => (
-              <Reveal key={o.id} delay={i * 80}>
-                <div className="relative h-full overflow-hidden rounded-2xl p-6 text-white shadow-lg" style={{ background: o.banner_color || "#4F46E5" }}>
-                  <Gift className="absolute -right-3 -top-3 h-20 w-20 opacity-15" />
-                  <p className="text-lg font-bold">{o.title}</p>
-                  <p className="mt-1 text-sm opacity-90">{o.description || (o.service_name ? `On ${o.service_name}` : "On all services")}</p>
-                  <p className="mt-4 inline-block rounded-lg border border-dashed border-white/70 px-3 py-1 font-mono text-sm">{o.code}</p>
+              <Reveal key={o.id} delay={i * 60}>
+                <div className="flex h-full flex-col justify-between gap-6 rounded-2xl p-6 text-white" style={{ background: o.banner_color || "#9a3260" }}>
+                  <div>
+                    <h3 className="text-xl font-bold">{o.title}</h3>
+                    <p className="mt-1 text-sm">{o.description || (o.service_name ? `On ${o.service_name}` : "On all services")}</p>
+                  </div>
+                  <p className="w-fit rounded-lg border border-dashed border-white/70 px-3 py-1 font-mono text-sm font-bold">{o.code}</p>
                 </div>
               </Reveal>
             ))}
@@ -205,34 +268,26 @@ export default function Home() {
       )}
 
       {/* Why Homigo */}
-      <section className="bg-white py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <Reveal><SectionTitle eyebrow="Why Homigo" title="Peace of mind, built into every booking" /></Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY.map(([Icon, t, d], i) => (
-              <Reveal key={t} delay={i * 70}>
-                <div className="flex h-full gap-4 rounded-2xl border border-slate-200 p-6 transition hover:border-brand-200 hover:shadow-md">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><Icon className="h-5 w-5" /></span>
-                  <div>
-                    <p className="font-semibold text-slate-900">{t}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20 lg:grid-cols-[.8fr_1.2fr] lg:gap-14">
+        <Reveal><h2 className="text-3xl font-bold leading-tight text-slate-900 sm:text-4xl lg:sticky lg:top-24">Know everything before you open the door</h2></Reveal>
+        <div className="grid sm:grid-cols-2 sm:gap-x-8">
+          {WHY.map(([t, d]) => (
+            <Reveal key={t} className="border-t border-slate-300 py-5">
+              <h3 className="text-xl font-bold text-slate-900">{t}</h3>
+              <p className="mt-1 text-slate-600">{d}</p>
+            </Reveal>
+          ))}
         </div>
       </section>
 
       <StatsBand />
-      <Testimonials audience="customer" eyebrow="Happy customers" title="Loved by homes near you" subtitle="Real words from real customers." />
-      <AppDownload audience="customer" />
+      <Testimonials audience="customer" title="Homes near you, in their words" subtitle="Real words from real customers." />
+      <WhenNear minHeight={680}><AppDownload audience="customer" /></WhenNear>
 
       {/* FAQ */}
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-20 lg:grid-cols-3">
+      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-20 lg:grid-cols-3">
         <Reveal>
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">FAQ</p>
-          <h2 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">Questions? We've got answers.</h2>
+          <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">Questions? We've got answers.</h2>
           <p className="mt-3 text-slate-600">Still need help? Our support team is a message away.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link to="/faq" className="btn-primary">View all FAQs</Link>
@@ -243,27 +298,15 @@ export default function Home() {
       </section>
 
       {/* Dual CTA */}
-      <section className="mx-auto grid max-w-6xl gap-5 px-4 md:grid-cols-2">
-        <Reveal>
-          <div className="flex h-full flex-col justify-between rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-8 text-white">
-            <div>
-              <CalendarCheck className="h-8 w-8 text-accent-500" />
-              <h3 className="mt-3 text-2xl font-bold">Need something fixed?</h3>
-              <p className="mt-1 text-brand-100">Book a verified pro in under 2 minutes.</p>
-            </div>
-            <Link to="/services" className="btn mt-6 w-fit bg-white text-brand-700 hover:bg-brand-50">Book a service <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-        </Reveal>
-        <Reveal delay={100}>
-          <div className="flex h-full flex-col justify-between rounded-3xl bg-slate-900 p-8 text-white">
-            <div>
-              <Star className="h-8 w-8 text-accent-500" />
-              <h3 className="mt-3 text-2xl font-bold">Run a service business?</h3>
-              <p className="mt-1 text-slate-300">Get bookings near you and manage your team in one app.</p>
-            </div>
-            <Link to="/partner/join" className="btn mt-6 w-fit bg-accent-500 text-white hover:bg-accent-600">Become a partner <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-        </Reveal>
+      <section className="mx-auto grid max-w-6xl gap-4 px-4 md:grid-cols-2">
+        <div className="flex flex-col justify-between gap-8 rounded-3xl bg-brand-600 p-8 text-white">
+          <div><h3 className="text-3xl font-bold">Need something fixed?</h3><p className="mt-2 text-brand-100">Pick a service, a day and a time.</p></div>
+          <Link to="/services" className="btn w-fit bg-white px-6 py-3 text-brand-700 hover:bg-brand-50">Book a service <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <div className="flex flex-col justify-between gap-8 rounded-3xl bg-slate-900 p-8 text-white">
+          <div><h3 className="text-3xl font-bold">Run a service business?</h3><p className="mt-2 text-slate-300">Get bookings near you and manage your team in one place.</p></div>
+          <Link to="/partner/join" className="btn w-fit bg-accent-500 px-6 py-3 text-slate-900 hover:bg-accent-600">Become a partner <ArrowRight className="h-4 w-4" /></Link>
+        </div>
       </section>
     </div>
   );

@@ -10,6 +10,18 @@ import { AuthProvider } from "./context/AuthContext";
 import { LocationProvider } from "./context/LocationContext";
 import "./index.css";
 
+// After a new deploy an open tab may ask for a page file that no longer exists: reload once to get the new version.
+window.addEventListener("vite:preloadError", (e) => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem("hs_reload") || 0) < 30000) return;
+    sessionStorage.setItem("hs_reload", String(Date.now()));
+  } catch {
+    return; // no storage: let the error show instead of risking a reload loop
+  }
+  e.preventDefault();
+  window.location.reload();
+});
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 10_000 } },
 });

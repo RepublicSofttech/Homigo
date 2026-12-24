@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 
+const still = () => typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 /** Fades + slides its children in the first time they scroll into view. */
 export function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return setShown(true);
+    if (!el || still()) return void setShown(true);
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
         setShown(true);
         io.disconnect();
       }
-    }, { threshold: 0.15 });
+    }, { rootMargin: "0px 0px -8% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -20,7 +22,7 @@ export function Reveal({ children, delay = 0, className = "" }) {
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}
+      className={`transition-[opacity,transform] duration-[450ms] ${shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"} ${className}`}
     >
       {children}
     </div>
@@ -43,7 +45,7 @@ export function CountUp({ value, prefix = "", suffix = "", duration = 1200 }) {
       };
       raf = requestAnimationFrame(tick);
     };
-    if (!el || typeof IntersectionObserver === "undefined") {
+    if (!el || still()) {
       setN(value);
       return;
     }

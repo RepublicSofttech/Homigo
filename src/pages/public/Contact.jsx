@@ -39,10 +39,10 @@ export default function Contact() {
 
   return (
     <div className="bg-slate-50">
-      <section className="bg-gradient-to-br from-brand-900 to-brand-700 text-white">
+      <section className="bg-hero text-white">
         <div className="mx-auto max-w-5xl px-4 py-12 sm:py-14">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">Contact</p>
-          <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">We're here to help.</h1>
+          <p className="text-sm font-semibold text-brand-200">Contact</p>
+          <h1 className="mt-1 text-3xl font-bold sm:text-4xl">We're here to help.</h1>
           <p className="mt-3 max-w-xl text-brand-100">For a booking, the fastest way is “Get help” on the booking itself — it already has all the details.</p>
           {user?.user_type === "customer" && <Link to="/bookings" className="mt-5 inline-flex rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand-700">Open my bookings</Link>}
         </div>

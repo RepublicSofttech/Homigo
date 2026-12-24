@@ -71,7 +71,7 @@ function ReferCard({ user }) {
     } else copy();
   };
   return (
-    <div className="card bg-gradient-to-br from-brand-50 to-white">
+    <div className="card bg-brand-50">
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600"><Gift className="h-5 w-5 text-white" /></span>
         <div>
