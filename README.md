@@ -65,6 +65,7 @@ src/pages/public|customer|partner|coworker|admin
 - Colours, fonts and motion live in `tailwind.config.js` (`brand` berry, `accent` golden, `slate` warm neutrals + plum) and `src/index.css` (`.btn-*`, `.card`, `.bg-hero`).
 - Golden always takes dark text (`text-slate-900`); white on golden is hard to read.
 - The gradient (`.bg-hero`) is only for the site header and page heroes.
+- The scroll-driven step wheel is one component, `src/components/marketing/ProcessStage.jsx`: home (customer), `/partner/join` (partner) and all three tabs of `/how-it-works`.
 - Motion uses opacity and transform only, and turns off when the phone asks for reduced motion.
 - Photos in `public/images` are from Pexels (free for commercial use): electrician 21812143, plumber 29226620, cleaning 28576625. Swap in photos of real partners when available, keeping the file names.
 - Pages are loaded on demand (`lazy` in `src/App.jsx`).

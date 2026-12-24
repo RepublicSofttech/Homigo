@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight, BadgeCheck, Bell, Building2, Calculator, Check, CheckCircle2, FileText, Gift, HelpCircle, IndianRupee, Landmark,
-  MapPin, Package, Rocket, ShieldCheck, Smartphone, Sparkles, UploadCloud, UserPlus, Users, Wallet,
+  ArrowRight, BadgeCheck, Bell, Building2, Calculator, Check, CheckCircle2, FileText, Gift, HelpCircle, IndianRupee, Landmark, MapPin, Package, Rocket, ShieldCheck, Smartphone, Sparkles, UploadCloud, UserPlus, Users, Wallet,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import AppDownload from "../../components/marketing/AppDownload";
+import ProcessStage from "../../components/marketing/ProcessStage";
 import Testimonials from "../../components/marketing/Testimonials";
 import { Reveal } from "../../components/Reveal";
 import { money } from "../../lib/format";
@@ -110,87 +110,6 @@ const STEPS = [
   [Rocket, "Choose a plan & go live", "Pick the plan that fits you and start receiving bookings.", ["Plans and commission are shown once you're approved", "New jobs start arriving near you"]],
 ];
 
-/* ---------- Scroll-driven steps (sticky panel; content changes as you scroll) ---------- */
-function ScrollSteps() {
-  const wrap = useRef(null);
-  const [active, setActive] = useState(0);
-  const n = STEPS.length;
-
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const el = wrap.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const total = el.offsetHeight - window.innerHeight;
-      const p = total > 0 ? Math.min(0.9999, Math.max(0, -r.top / total)) : 0;
-      setActive(Math.floor(p * n));
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
-  }, [n]);
-
-  const jump = (i) => {
-    const el = wrap.current;
-    const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ((i + 0.5) / n) * total, behavior: "smooth" });
-  };
-
-  const [Icon, title, text, points] = STEPS[active];
-  return (
-    <section ref={wrap} className="relative bg-slate-950 text-white" style={{ height: `${n * 75 + 25}vh` }} aria-label="How to become a partner">
-      <div className="sticky top-[60px] flex h-[calc(100vh-60px)] items-center overflow-hidden">
-        <div className="relative mx-auto w-full max-w-6xl px-4">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3 lg:mb-10">
-            <div>
-              <p className="text-sm font-semibold text-brand-200">How to become a partner</p>
-              <h2 className="mt-1 text-2xl font-bold sm:text-4xl">Live in {n} simple steps</h2>
-            </div>
-            <p className="text-sm text-slate-400"><span className="text-2xl font-bold text-white">{String(active + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}</p>
-          </div>
-          {/* progress bar (all sizes) */}
-          <div className="mb-6 h-1 w-full overflow-hidden rounded-full bg-white/10 lg:hidden">
-            <div className="h-full rounded-full bg-accent-500 transition-all duration-500" style={{ width: `${((active + 1) / n) * 100}%` }} />
-          </div>
-          <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-8">
-            {/* step list */}
-            <ol className="hidden space-y-1 lg:col-span-4 lg:block">
-              {STEPS.map(([I, t], i) => (
-                <li key={t}>
-                  <button type="button" onClick={() => jump(i)}
-                    className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${i === active ? "bg-white/10" : "hover:bg-white/5"}`}>
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${i < active ? "bg-emerald-500 text-white" : i === active ? "bg-accent-500 text-slate-900" : "bg-white/10 text-slate-400"}`}>
-                      {i < active ? <Check className="h-4 w-4" /> : i + 1}
-                    </span>
-                    <span className={`text-sm font-medium transition ${i === active ? "text-white" : "text-slate-400 group-hover:text-slate-200"}`}>{t}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-            {/* active step content */}
-            <div key={active} className="animate-[stepIn_.5s_ease-out] lg:col-span-4">
-              <span className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 shadow-lg shadow-brand-600/40 sm:inline-flex"><Icon className="h-6 w-6" /></span>
-              <p className="sm:mt-4 text-xs font-semibold text-accent-500">Step {active + 1}</p>
-              <h3 className="mt-1 text-2xl font-bold sm:text-3xl">{title}</h3>
-              <p className="mt-2 text-slate-300">{text}</p>
-              <ul className="mt-4 space-y-2">
-                {points.map((p) => <li key={p} className="flex items-start gap-2 text-sm text-slate-200"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />{p}</li>)}
-              </ul>
-            </div>
-            {/* visual */}
-            <div key={`v${active}`} className="-mb-16 flex origin-top scale-[0.8] animate-[stepIn_.6s_ease-out] justify-center sm:mb-0 sm:scale-100 lg:col-span-4">{VISUALS[active]}</div>
-          </div>
-          <p className="mt-8 hidden text-center text-xs text-slate-500 lg:block">Scroll to see each step · sample screens for illustration</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- Earnings estimate (range across plans; plans themselves are shown after approval) ---------- */
 function EarningsCalculator({ plans }) {
   const [jobs, setJobs] = useState(4);
@@ -262,7 +181,6 @@ export default function PartnerJoin() {
 
   return (
     <div>
-      <style>{"@keyframes stepIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}"}</style>
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-hero text-white">
@@ -319,7 +237,8 @@ export default function PartnerJoin() {
         </div>
       </section>
 
-      <ScrollSteps />
+      <ProcessStage steps={STEPS} visuals={VISUALS} heading={`Go live in ${STEPS.length} steps`} center={"Become\na partner"} label="How to become a partner"
+        cta={["Register as partner", "/login?as=partner"]} more={["Partner FAQs", "/faq?for=partner"]} />
 
       {/* Calculator */}
       <section id="calculator" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
