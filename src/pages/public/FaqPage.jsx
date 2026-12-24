@@ -10,10 +10,10 @@ export default function FaqPage() {
   const tab = FAQS[params.get("for")] ? params.get("for") : "customer";
   return (
     <div>
-      <section className="bg-gradient-to-br from-brand-900 to-brand-700 text-white">
+      <section className="bg-hero text-white">
         <div className="mx-auto max-w-4xl px-4 py-14 text-center sm:py-16">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">Help centre</p>
-          <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Frequently asked questions</h1>
+          <p className="text-sm font-semibold text-brand-200">Help centre</p>
+          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Frequently asked questions</h1>
           <div role="tablist" aria-label="FAQ topics" className="mx-auto mt-8 inline-flex flex-wrap justify-center gap-1 rounded-2xl bg-white/10 p-1.5">
             {FAQ_TABS.map(([k, label]) => (
               <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => setParams({ for: k }, { replace: true })}

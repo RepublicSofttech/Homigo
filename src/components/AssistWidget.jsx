@@ -32,8 +32,9 @@ export default function AssistWidget() {
 
   useEffect(() => {
     if (!ASSIST_URL) return;
-    const init = () =>
+    const init = () => {
       window.HomigoAssist?.init({
+        colors: ["#9a3260", "#7e274e"],
         apiBase: ASSIST_URL,
         getToken,
         getContext: () => {
@@ -42,6 +43,15 @@ export default function AssistWidget() {
         },
         navigate: (path) => ref.current.navigate(path),
       });
+      // Phones have a bottom bar (MobileNav), so lift the chat button above it.
+      const shadow = window.HomigoAssist?.shadow;
+      if (shadow && !shadow.querySelector("[data-homigo]")) {
+        const st = document.createElement("style");
+        st.dataset.homigo = "";
+        st.textContent = "@media (max-width:767px){.launcher{bottom:calc(84px + env(safe-area-inset-bottom))}}";
+        shadow.appendChild(st);
+      }
+    };
     if (window.HomigoAssist) return void init();
     const s = document.createElement("script");
     s.src = `${ASSIST_URL}/widget.js`;

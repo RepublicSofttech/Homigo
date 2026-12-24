@@ -52,13 +52,12 @@ function BrandPanel({ audience }) {
   });
 
   return (
-    <aside className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 p-10 text-white lg:flex lg:flex-col">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.18),transparent_55%)]" />
+    <aside className="relative hidden overflow-hidden rounded-3xl bg-hero p-10 text-white lg:flex lg:flex-col">
       <div className="relative flex flex-1 flex-col">
         {audience === "partner" ? (
           <>
-            <p className="text-xs font-semibold uppercase tracking-widest text-accent-500">For service businesses</p>
-            <h2 className="mt-3 text-3xl font-extrabold leading-tight">Grow your service business with Homigo.</h2>
+            <p className="text-xs font-semibold st text-accent-500">For service businesses</p>
+            <h2 className="mt-3 text-3xl font-bold leading-tight">Grow your service business with Homigo.</h2>
             <ul className="mt-8 space-y-5">
               {PARTNER_POINTS.map(([Icon, title, text]) => (
                 <li key={title} className="flex gap-3">
@@ -68,7 +67,7 @@ function BrandPanel({ audience }) {
               ))}
             </ul>
             <div className="min-h-8 flex-1" aria-hidden="true" />
-            <div className="rounded-2xl bg-white/10 p-5 backdrop-blur">
+            <div className="rounded-2xl bg-white/10 p-5">
               <p className="text-sm font-semibold">How you go live</p>
               <ol className="mt-4 space-y-3">
                 {PARTNER_STEPS.map(([Icon, title, text], i) => (
@@ -86,8 +85,8 @@ function BrandPanel({ audience }) {
           </>
         ) : audience === "staff" ? (
           <>
-            <p className="text-xs font-semibold uppercase tracking-widest text-accent-500">Homigo team</p>
-            <h2 className="mt-3 text-3xl font-extrabold leading-tight">Admin & staff sign in.</h2>
+            <p className="text-xs font-semibold st text-accent-500">Homigo team</p>
+            <h2 className="mt-3 text-3xl font-bold leading-tight">Admin & staff sign in.</h2>
             <p className="mt-4 max-w-sm text-brand-100">This page is only for the Homigo team. Customers and partners sign in with a mobile OTP.</p>
             <div className="min-h-8 flex-1" aria-hidden="true" />
             <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-5 text-sm text-brand-100">
@@ -96,8 +95,8 @@ function BrandPanel({ audience }) {
           </>
         ) : (
           <>
-            <p className="text-xs font-semibold uppercase tracking-widest text-accent-500">Trusted home services</p>
-            <h2 className="mt-3 text-3xl font-extrabold leading-tight">Book verified pros from the nearest partner in your area.</h2>
+            <p className="text-xs font-semibold st text-accent-500">Trusted home services</p>
+            <h2 className="mt-3 text-3xl font-bold leading-tight">Book verified pros from the nearest partner in your area.</h2>
 
             {!!cats.data?.length && (
               <div className="mt-6 flex flex-wrap gap-2">
@@ -124,9 +123,9 @@ function BrandPanel({ audience }) {
 
             <div className="min-h-8 flex-1" aria-hidden="true" />
             {/* A small picture of what the customer gets after booking */}
-            <div className="max-w-xs rounded-2xl bg-white p-4 text-slate-900 shadow-2xl">
+            <div className="max-w-xs rounded-2xl bg-white p-4 text-slate-900 shadow-lg">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Pro has arrived</p>
+                <p className="text-xs font-semibold text-emerald-600">Pro has arrived</p>
                 <span className="text-[11px] text-slate-400">Sample</span>
               </div>
               <p className="mt-1 text-sm text-slate-600">Share this OTP only when the pro is at your door</p>
@@ -360,7 +359,7 @@ export default function Login({ staff = false }) {
           <div className="mx-auto w-full max-w-md">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               {audience === "partner" && step === 1 && (
-                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-accent-500/10 px-2.5 py-1 text-xs font-semibold text-accent-600">
+                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-accent-500/20 px-2.5 py-1 text-xs font-semibold text-slate-900">
                   <Building2 className="h-3.5 w-3.5" /> Partner
                 </span>
               )}
@@ -432,7 +431,7 @@ export default function Login({ staff = false }) {
                     {!isRegistered && audience === "customer" && (
                       <div>
                         <label htmlFor="ref" className="label">Referral code <span className="font-normal text-slate-400">(optional)</span></label>
-                        <input id="ref" className="input uppercase tracking-wider" maxLength={12} value={referral} onChange={(e) => setReferral(e.target.value.replace(/\s/g, ""))} placeholder="From a friend" />
+                        <input id="ref" className="input " maxLength={12} value={referral} onChange={(e) => setReferral(e.target.value.replace(/\s/g, ""))} placeholder="From a friend" />
                       </div>
                     )}
 

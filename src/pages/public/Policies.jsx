@@ -15,8 +15,8 @@ function LegalLayout({ title, intro, sections }) {
     <div className="bg-slate-50">
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-5xl px-4 py-10">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">Legal</p>
-          <h1 className="mt-1 text-3xl font-extrabold text-slate-900 sm:text-4xl">{title}</h1>
+          <p className="text-sm font-semibold text-brand-600">Legal</p>
+          <h1 className="mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">{title}</h1>
           <p className="mt-3 max-w-2xl text-slate-600">{intro}</p>
           <p className="mt-2 text-xs text-slate-400">Last updated: {UPDATED}</p>
         </div>
@@ -31,7 +31,7 @@ function LegalLayout({ title, intro, sections }) {
             ))}
           </nav>
           <div className="mt-6 hidden lg:block">
-            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">On this page</p>
+            <p className="mb-2 px-3 text-xs font-semibold text-slate-400">On this page</p>
             {sections.map((s, i) => (
               <a key={s.title} href={`#s${i + 1}`} className="block rounded px-3 py-1 text-sm text-slate-500 hover:text-slate-900">{i + 1}. {s.title}</a>
             ))}

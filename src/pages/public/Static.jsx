@@ -50,10 +50,10 @@ export function About() {
   ];
   return (
     <div>
-      <section className="bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 text-white">
+      <section className="bg-hero text-white">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:py-20">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-500">About Homigo</p>
-          <h1 className="mt-2 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">One trusted local partner for every job at home.</h1>
+          <p className="text-sm font-semibold text-accent-500">About Homigo</p>
+          <h1 className="mt-2 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">One trusted local partner for every job at home.</h1>
           <p className="mt-5 max-w-2xl text-lg text-brand-100">
             Homigo is a door-to-door services marketplace. Every booking is handled by a verified local Area Partner and their team of
             checked professionals — home repair, cleaning and domestic help, security, health at home, events, daily essentials and more.
@@ -61,7 +61,7 @@ export function About() {
           {numbers.length > 0 && (
             <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {numbers.map(([v, l]) => (
-                <div key={l} className="rounded-2xl bg-white/10 p-4"><p className="text-3xl font-extrabold">{Number(v).toLocaleString("en-IN")}</p><p className="text-sm text-brand-100">{l}</p></div>
+                <div key={l} className="rounded-2xl bg-white/10 p-4"><p className="text-3xl font-bold">{Number(v).toLocaleString("en-IN")}</p><p className="text-sm text-brand-100">{l}</p></div>
               ))}
             </div>
           )}

@@ -60,6 +60,15 @@ src/components/layout/       PublicLayout, PanelLayout (sidebar), RequireAuth (r
 src/pages/public|customer|partner|coworker|admin
 ```
 
+## Look and feel
+
+- Colours, fonts and motion live in `tailwind.config.js` (`brand` berry, `accent` golden, `slate` warm neutrals + plum) and `src/index.css` (`.btn-*`, `.card`, `.bg-hero`).
+- Golden always takes dark text (`text-slate-900`); white on golden is hard to read.
+- The gradient (`.bg-hero`) is only for the site header and page heroes.
+- Motion uses opacity and transform only, and turns off when the phone asks for reduced motion.
+- Photos in `public/images` are from Pexels (free for commercial use): electrician 21812143, plumber 29226620, cleaning 28576625. Swap in photos of real partners when available, keeping the file names.
+- Pages are loaded on demand (`lazy` in `src/App.jsx`).
+
 ## Deploy
 
 Any static host (Netlify config included, Vercel, S3 + CloudFront). Set `VITE_API_URL` to the live API at build time,

@@ -1,10 +1,11 @@
 import { LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import Avatar from "../Avatar";
 import { useAuth } from "../../context/AuthContext";
 import useNotificationPopup from "../../hooks/useNotificationPopup";
-import { Logo } from "./PublicLayout";
+import Logo from "./Logo";
+import PageOutlet from "./PageOutlet";
 
 export default function PanelLayout({ menu, title }) {
   const { user, logout } = useAuth();
@@ -19,7 +20,7 @@ export default function PanelLayout({ menu, title }) {
           <X className="h-5 w-5" />
         </button>
       </div>
-      <p className="px-5 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{title}</p>
+      <p className="px-5 pb-2 text-xs font-semibold text-slate-400">{title}</p>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
         {menu.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -28,7 +29,7 @@ export default function PanelLayout({ menu, title }) {
             end={end}
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-50"}`
+              `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-50"}`
             }
           >
             <Icon className="h-4 w-4" /> {label}
@@ -60,7 +61,7 @@ export default function PanelLayout({ menu, title }) {
     <div className="flex min-h-screen">
       <div className="sticky top-0 hidden h-screen lg:block">{Side}</div>
       {open && (
-        <div className="fixed inset-0 z-50 flex bg-slate-900/40 lg:hidden" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex bg-slate-900/40 animate-fade lg:hidden" onClick={() => setOpen(false)}>
           <div onClick={(e) => e.stopPropagation()}>{Side}</div>
         </div>
       )}
@@ -72,7 +73,7 @@ export default function PanelLayout({ menu, title }) {
           <Logo />
         </header>
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
-          <Outlet />
+          <PageOutlet />
         </main>
       </div>
     </div>

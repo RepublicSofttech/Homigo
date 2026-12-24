@@ -67,10 +67,10 @@ export default function HowItWorks() {
 
   return (
     <div className="overflow-x-clip">
-      <section className="bg-gradient-to-br from-brand-900 to-brand-700 text-white">
+      <section className="bg-hero text-white">
         <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:py-20">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">How it works</p>
-          <h1 className="mx-auto mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">Simple for customers. Powerful for service businesses.</h1>
+          <p className="text-sm font-semibold text-brand-200">How it works</p>
+          <h1 className="mx-auto mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">Simple for customers. Powerful for service businesses.</h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-brand-100">See exactly what happens at every step — whether you're booking a service, running a team, or doing the job.</p>
           <div role="tablist" aria-label="Choose who you are" className="mx-auto mt-10 inline-flex flex-wrap justify-center gap-1 rounded-2xl bg-white/10 p-1.5">
             {KEYS.map((k) => (
@@ -101,7 +101,7 @@ export default function HowItWorks() {
                   <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                 </span>
                 <div className="flex-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">Step {i + 1}</p>
+                  <p className="text-xs font-semibold text-brand-600">Step {i + 1}</p>
                   <p className="mt-1 text-lg font-semibold text-slate-900">{t}</p>
                   <p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p>
                 </div>
@@ -114,7 +114,7 @@ export default function HowItWorks() {
           <div className="mt-12 flex flex-col items-center gap-3 rounded-3xl bg-slate-900 px-6 py-10 text-center text-white">
             <Home className="h-8 w-8 text-accent-500" />
             <p className="text-2xl font-bold">Ready when you are</p>
-            <Link to={flow.cta[1]} className="btn mt-2 bg-accent-500 px-6 py-3 text-white hover:bg-accent-600">{flow.cta[0]} <ArrowRight className="h-4 w-4" /></Link>
+            <Link to={flow.cta[1]} className="btn mt-2 bg-accent-500 px-6 py-3 text-slate-900 hover:bg-accent-600">{flow.cta[0]} <ArrowRight className="h-4 w-4" /></Link>
             <Link to={`/faq?for=${tab}`} className="text-sm text-slate-300 underline-offset-4 hover:text-white hover:underline">Read the FAQs</Link>
           </div>
         </Reveal>

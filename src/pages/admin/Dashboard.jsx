@@ -27,7 +27,7 @@ export default function AdminDashboard() {
             {d.last_7_days.map((x) => (
               <div key={x.date} className="flex flex-1 flex-col items-center gap-1">
                 <span className="text-xs font-semibold">{x.bookings}</span>
-                <div className="w-full rounded-t bg-brand-500" style={{ height: `${(x.bookings / max) * 100}%`, minHeight: 2 }} />
+                <div className="w-full rounded-t bg-brand-500" style={{ height: `${(x.bookings / max) * 7}rem`, minHeight: 2 }} />
                 <span className="text-[10px] text-slate-500">{x.date.slice(5)}</span>
               </div>
             ))}
