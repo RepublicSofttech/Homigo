@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+const behavior = () => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
 /**
  * Scroll-driven step index for a tall section with a sticky inner panel.
- * Returns [ref for the tall section, active index, jump(i) to scroll to a step].
+ * Returns [ref for the tall section, active index, jump(i) to scroll to a step, skip() to scroll past the section].
  */
 export function useScrollStep(count) {
   const ref = useRef(null);
@@ -33,8 +35,13 @@ export function useScrollStep(count) {
     const el = ref.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ((i + 0.5) / count) * total, behavior: "smooth" });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ((i + 0.5) / count) * total, behavior: behavior() });
   }, [count]);
 
-  return [ref, active, jump];
+  const skip = useCallback(() => {
+    const el = ref.current;
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY - 58, behavior: behavior() });
+  }, []);
+
+  return [ref, active, jump, skip];
 }

@@ -5,13 +5,15 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import ProcessStage from "../../components/marketing/ProcessStage";
 import { Reveal } from "../../components/Reveal";
 import { usePageMeta } from "../../hooks/usePublic";
 
 const FLOWS = {
   customer: {
     label: "For customers",
-    title: "From booking to done — in 6 easy steps",
+    title: "From booking to done in 6 steps",
+    center: "Book a\nservice",
     cta: ["Book a service", "/services"],
     steps: [
       [Search, "Find your service", "Search or browse categories. Every service shows what's included, the starting price and any warranty."],
@@ -26,6 +28,7 @@ const FLOWS = {
   partner: {
     label: "For partners",
     title: "Run your service business on Homigo",
+    center: "Partner\njourney",
     cta: ["Become a partner", "/partner/join"],
     steps: [
       [Smartphone, "Register", "Sign up with your mobile number and choose “Join as partner”."],
@@ -41,6 +44,7 @@ const FLOWS = {
   pro: {
     label: "For professionals",
     title: "Your day as a Homigo professional",
+    center: "Your\nday",
     cta: ["Ask your partner to add you", "/partner/join"],
     steps: [
       [UserPlus, "Get added by a partner", "Your Area Partner adds you with your ID. Once verified, you can log in with your phone number."],
@@ -83,35 +87,16 @@ export default function HowItWorks() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 py-16" key={tab}>
-        <Reveal>
-          <h2 className="text-center text-2xl font-bold text-slate-900 sm:text-3xl">{flow.title}</h2>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {flow.promises.map(([Icon, t]) => (
-              <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700"><Icon className="h-4 w-4" />{t}</span>
-            ))}
-          </div>
-        </Reveal>
+      <ProcessStage key={tab} steps={flow.steps} heading={flow.title} center={flow.center} label={flow.label} cta={flow.cta} />
 
-        <ol className="relative mt-12 space-y-6 before:absolute before:bottom-6 before:left-6 before:top-6 before:w-0.5 before:bg-brand-100 sm:before:left-7">
-          {flow.steps.map(([Icon, t, d], i) => (
-            <Reveal key={t} delay={i * 60}>
-              <li className="relative flex gap-5">
-                <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 sm:h-14 sm:w-14">
-                  <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
-                </span>
-                <div className="flex-1 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                  <p className="text-xs font-semibold text-brand-600">Step {i + 1}</p>
-                  <p className="mt-1 text-lg font-semibold text-slate-900">{t}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p>
-                </div>
-              </li>
-            </Reveal>
+      <section className="mx-auto max-w-4xl px-4 pt-14">
+        <div className="flex flex-wrap justify-center gap-3">
+          {flow.promises.map(([Icon, t]) => (
+            <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700"><Icon className="h-4 w-4" />{t}</span>
           ))}
-        </ol>
-
+        </div>
         <Reveal>
-          <div className="mt-12 flex flex-col items-center gap-3 rounded-3xl bg-slate-900 px-6 py-10 text-center text-white">
+          <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl bg-slate-900 px-6 py-10 text-center text-white">
             <Home className="h-8 w-8 text-accent-500" />
             <p className="text-2xl font-bold">Ready when you are</p>
             <Link to={flow.cta[1]} className="btn mt-2 bg-accent-500 px-6 py-3 text-slate-900 hover:bg-accent-600">{flow.cta[0]} <ArrowRight className="h-4 w-4" /></Link>

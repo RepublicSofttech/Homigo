@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, MapPin, Star } from "lucide-react";
+import { ArrowRight, KeyRound, MapPin, Search, Star, ThumbsUp, UserCheck } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, listOf } from "../../api/client";
+import { CUSTOMER_VISUALS } from "../../components/marketing/customerVisuals";
+import ProcessStage from "../../components/marketing/ProcessStage";
 import Testimonials from "../../components/marketing/Testimonials";
 import { CountUp, Faq, Reveal } from "../../components/Reveal";
 import ServiceCard, { serviceLink } from "../../components/ServiceCard";
@@ -17,10 +19,10 @@ const AppDownload = lazy(() => import("../../components/marketing/AppDownload"))
 const QUICK_SEARCHES = ["Tap leak", "AC service", "Deep cleaning", "Maid", "Electrician"];
 
 const STEPS = [
-  ["Tell us the job", "Pick a service and a time. You see the price before you book."],
-  ["A verified pro accepts", "The nearest partner takes the job, or you choose one by rating and distance."],
-  ["Work starts with your OTP", "Share it only when the pro is at your door. Extra work needs your approval."],
-  ["Pay when it is done", "Cash, UPI or online. Then rate the job."],
+  [Search, "Tell us the job", "Pick a service and a time that suits you.", ["See the price before you book", "Apply offers at checkout"]],
+  [UserCheck, "A verified pro accepts", "The nearest partner takes the job, or you choose one yourself.", ["Compare rating and distance", "Every pro is ID-verified"]],
+  [KeyRound, "Work starts with your OTP", "Share it only when the pro is at your door.", ["Extra work only after you approve", "Status updates at every step"]],
+  [ThumbsUp, "Pay when it is done", "Cash, UPI or online. Then rate the job.", ["Tips go 100% to the pro", "Warranty on many services"]],
 ];
 
 const WHY = [
@@ -228,24 +230,7 @@ export default function Home() {
       </section>
 
       {/* How it works */}
-      <section className="bg-slate-900 py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <Reveal className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="max-w-xl text-3xl font-bold leading-tight sm:text-4xl">From “it broke” to “it works” in four steps</h2>
-            <Link to="/how-it-works" className="text-sm font-semibold text-accent-500 hover:underline">See the full process</Link>
-          </Reveal>
-          <ol className="mt-8 grid sm:grid-cols-2 sm:gap-x-8 lg:mt-12 lg:grid-cols-4">
-            {STEPS.map(([t, d], i) => (
-              <li key={t} className="border-t border-white/20 py-5">
-                <Reveal delay={i * 60} className="flex gap-4 lg:block">
-                  <span className="font-display text-4xl font-bold leading-none text-accent-500 lg:text-5xl">{i + 1}</span>
-                  <div className="lg:mt-5"><h3 className="text-xl font-bold">{t}</h3><p className="mt-1 text-slate-300">{d}</p></div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <ProcessStage steps={STEPS} visuals={CUSTOMER_VISUALS} heading="How booking works" center={"4-step\nbooking"} cta={["Book a service", "/services"]} more={["See the full process", "/how-it-works"]} />
 
       {/* Offers */}
       {offers.data?.length > 0 && (
