@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, listOf } from "../api/client";
-import { dateTime, money } from "../lib/format";
+import { dateTime, money, statusLabel } from "../lib/format";
 import { Badge, DataTable, PageHeader, PageLoader, Tabs } from "./ui";
 
 export default function BookingList({ title = "Bookings", basePath, showCustomer, showPartner, statusFilter }) {
@@ -33,17 +33,17 @@ export default function BookingList({ title = "Bookings", basePath, showCustomer
     ...(listOf(data).some((b) => b.platform_earning)
       ? [{ key: "platform_earning", label: "My earning", render: (b) => b.platform_earning && <span className={b.platform_earning.final ? "font-semibold text-emerald-700" : "text-slate-500"} title={b.platform_earning.final ? "Final" : "Estimated until completion"}>{money(b.platform_earning.total)}{b.platform_earning.final ? "" : "*"}</span> }]
       : []),
-    { key: "status", label: "Status", render: (b) => <Badge status={b.status} /> },
+    { key: "status", label: "Status", render: (b) => <Badge status={b.status}>{statusLabel(b.status)}</Badge> },
   ];
   return (
     <div>
       <PageHeader title={title} actions={statusFilter && (
         <select className="input w-48" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
-          {["payment_pending", "searching", "pending_acceptance", "confirmed", "assigned", "on_the_way", "arrived", "in_progress", "completion_requested", "completed", "cancelled", "no_show"].map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+          {["payment_pending", "searching", "pending_acceptance", "confirmed", "assigned", "on_the_way", "arrived", "in_progress", "completion_requested", "completed", "cancelled", "no_show"].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
         </select>
       )} />
-      <Tabs tabs={["upcoming", "today", "past", "all"]} value={bucket} onChange={setBucket} />
+      <Tabs tabs={["upcoming", "today", "completed", "cancelled", "all"]} value={bucket} onChange={setBucket} />
       {listOf(data).some((b) => b.platform_earning && !b.platform_earning.final) && <p className="mb-2 text-xs text-slate-500">* estimated until the booking is completed</p>}
       {isLoading ? <PageLoader /> : <DataTable columns={columns} rows={listOf(data)} onRowClick={(b) => nav(`${basePath}/${b.id}`)} empty="No bookings here" />}
     </div>

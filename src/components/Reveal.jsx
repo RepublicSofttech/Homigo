@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 
+const still = () => typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 /** Fades + slides its children in the first time they scroll into view. */
 export function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return setShown(true);
+    if (!el || still()) return void setShown(true);
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
         setShown(true);
         io.disconnect();
       }
-    }, { threshold: 0.15 });
+    }, { rootMargin: "0px 0px -8% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -20,46 +22,11 @@ export function Reveal({ children, delay = 0, className = "" }) {
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}
+      className={`transition-[opacity,transform] duration-[450ms] ${shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"} ${className}`}
     >
       {children}
     </div>
   );
-}
-
-/** Counts up from 0 to `value` once visible. */
-export function CountUp({ value, prefix = "", suffix = "", duration = 1200 }) {
-  const ref = useRef(null);
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    let raf;
-    const run = () => {
-      const t0 = performance.now();
-      const tick = (t) => {
-        const p = Math.min(1, (t - t0) / duration);
-        setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    };
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setN(value);
-      return;
-    }
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        run();
-        io.disconnect();
-      }
-    });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [value, duration]);
-  return <span ref={ref}>{prefix}{n.toLocaleString("en-IN")}{suffix}</span>;
 }
 
 /** Simple accessible FAQ accordion. items = [[question, answer], ...] */

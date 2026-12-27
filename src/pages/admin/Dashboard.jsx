@@ -3,7 +3,7 @@ import { Activity, AlertTriangle, BadgeCheck, IndianRupee, ShoppingBag, Users } 
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import { Badge, PageHeader, PageLoader, StatCard } from "../../components/ui";
-import { money } from "../../lib/format";
+import { money, statusLabel } from "../../lib/format";
 
 export default function AdminDashboard() {
   const { data: d, isLoading } = useQuery({ queryKey: ["admin-dashboard"], queryFn: () => api.get("/admin/dashboard/").then((r) => r.data), refetchInterval: 30000 });
@@ -27,7 +27,7 @@ export default function AdminDashboard() {
             {d.last_7_days.map((x) => (
               <div key={x.date} className="flex flex-1 flex-col items-center gap-1">
                 <span className="text-xs font-semibold">{x.bookings}</span>
-                <div className="w-full rounded-t bg-brand-500" style={{ height: `${(x.bookings / max) * 100}%`, minHeight: 2 }} />
+                <div className="w-full rounded-t bg-brand-500" style={{ height: `${(x.bookings / max) * 7}rem`, minHeight: 2 }} />
                 <span className="text-[10px] text-slate-500">{x.date.slice(5)}</span>
               </div>
             ))}
@@ -37,7 +37,7 @@ export default function AdminDashboard() {
           <h2 className="mb-4 font-semibold">Bookings by status</h2>
           <div className="space-y-2">
             {Object.entries(d.bookings_by_status).map(([s, c]) => (
-              <Link key={s} to={`/admin/bookings?status=${s}`} className="flex items-center justify-between rounded px-1 text-sm hover:bg-slate-50"><Badge status={s} /><b>{c}</b></Link>
+              <Link key={s} to={`/admin/bookings?status=${s}`} className="flex items-center justify-between rounded px-1 text-sm hover:bg-slate-50"><Badge status={s}>{statusLabel(s)}</Badge><b>{c}</b></Link>
             ))}
             {!Object.keys(d.bookings_by_status).length && <p className="text-sm text-slate-500">No bookings yet</p>}
           </div>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import { Badge, Empty, PageHeader, PageLoader, Tabs } from "../../components/ui";
-import { dateTime, money, plural } from "../../lib/format";
+import { dateTime, money, plural, statusLabel } from "../../lib/format";
 
 export default function Jobs() {
   const [tab, setTab] = useState("today");
@@ -25,7 +25,7 @@ export default function Jobs() {
                   <p className="font-semibold">{b.service_name}</p>
                   <p className="text-sm text-slate-500">{dateTime(b.scheduled_start)} · {b.booking_no}</p>
                 </div>
-                <Badge status={b.status} />
+                <Badge status={b.status}>{statusLabel(b.status)}</Badge>
               </div>
               <p className="mt-2 flex items-center gap-1 text-sm text-slate-600"><MapPin className="h-4 w-4" /> {b.address.line1}, {b.address.city}</p>
               {b.bring_supplies && <p className="mt-1 text-xs font-medium text-emerald-700">Carry supplies kit</p>}

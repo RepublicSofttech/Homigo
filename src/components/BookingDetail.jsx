@@ -1,27 +1,48 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Circle, Headphones, KeyRound, MapPin, Phone, Siren, Star } from "lucide-react";
+import { CalendarClock, CheckCircle2, Circle, Download, Headphones, KeyRound, MapPin, Phone, RotateCcw, ShieldCheck, Siren, Star } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { dateTime, money, titleCase } from "../lib/format";
+import { dateOnly, dateTime, money, statusLabel, timeOnly, titleCase, todayISO } from "../lib/format";
+import Countdown, { clock, useSecondsLeft } from "./Countdown";
+import { AddonList } from "./LiveAlerts";
 import PayModal from "./PayModal";
 import { Badge, ErrorBox, Field, Modal, PageLoader } from "./ui";
 
+/** Newest step first, so the current status is visible without scrolling. */
 function Timeline({ history }) {
   return (
     <ol className="space-y-3">
-      {history.map((h, i) => (
-        <li key={i} className="flex gap-3">
-          {i === history.length - 1 ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-brand-600" /> : <Circle className="mt-0.5 h-4 w-4 text-slate-300" />}
+      {[...history].reverse().map((h, i) => (
+        <li key={history.length - i} className="flex gap-3">
+          {i === 0 ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-brand-600" /> : <Circle className="mt-0.5 h-4 w-4 text-slate-300" />}
           <div>
-            <p className="text-sm font-medium">{titleCase(h.to_status)}</p>
+            <p className={`text-sm ${i === 0 ? "font-bold text-slate-900" : "font-medium text-slate-600"}`}>{statusLabel(h.to_status)}{i === 0 && <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">Now</span>}</p>
             <p className="text-xs text-slate-500">{dateTime(h.created_at)} · {h.actor_name}{h.note ? ` · ${h.note}` : ""}</p>
           </div>
         </li>
       ))}
     </ol>
+  );
+}
+
+/** What is happening with the customer's request right now, with the time left for the partner to answer. */
+function WaitCard({ booking, at, onEnd }) {
+  const left = useSecondsLeft(booking.seconds_left, at, onEnd);
+  const direct = booking.status === "pending_acceptance";
+  const n = booking.searching?.partners_notified || 0;
+  return (
+    <div className="card flex items-center gap-4 border-amber-200 bg-amber-50" role="status">
+      {booking.seconds_left != null && <span className={`flex h-16 min-w-16 shrink-0 items-center justify-center rounded-full bg-white px-2 font-display text-xl font-bold tabular-nums ring-4 ${left < 20 ? "text-red-600 ring-red-200" : "text-amber-800 ring-amber-300"}`}>{left ? clock(left) : "…"}</span>}
+      <div className="text-sm">
+        <p className="text-base font-semibold text-amber-950">{direct ? `Waiting for ${booking.partner_name} to accept` : "Finding another professional near you"}</p>
+        <p className="text-amber-900">{direct
+          ? "If they do not accept in time, we ask other professionals near you."
+          : `${n} nearby ${n === 1 ? "partner has" : "partners have"} your request. The first to accept gets your job.`} You will get a message here. Cancelling is free until someone accepts.</p>
+      </div>
+    </div>
   );
 }
 
@@ -98,6 +119,91 @@ function ReviewForm({ booking, onDone }) {
   );
 }
 
+/** Pick a new day + free slot from the booking's own partner (used by reschedule and rework). */
+function SlotPicker({ booking, value, onChange }) {
+  const [day, setDay] = useState(todayISO(1));
+  const duration = Math.max(Math.round((new Date(booking.scheduled_end) - new Date(booking.scheduled_start)) / 60000), 30);
+  const slots = useQuery({
+    queryKey: ["slots", booking.partner, booking.service, day, duration],
+    queryFn: () => api.get(`/slots/?service_id=${booking.service}&partner_id=${booking.partner}&date=${day}&duration=${duration}`).then((r) => r.data.slots),
+    enabled: !!booking.partner,
+  });
+  const days = Array.from({ length: 7 }, (_, i) => todayISO(i));
+  const current = new Date(booking.scheduled_start).toISOString();
+  const open = (slots.data || []).filter((sl) => sl.available && new Date(sl.start).toISOString() !== current);
+  return (
+    <div>
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+        {days.map((d) => {
+          const dt = new Date(d + "T00:00:00");
+          return (
+            <button key={d} type="button" onClick={() => { setDay(d); onChange(null); }}
+              className={`min-w-16 rounded-lg border px-3 py-2 text-center text-xs ${day === d ? "border-brand-600 bg-brand-50 font-semibold text-brand-700" : "border-slate-200"}`}>
+              {dt.toLocaleDateString("en-IN", { weekday: "short" })}<br /><span className="text-sm">{dt.getDate()}</span>
+            </button>
+          );
+        })}
+      </div>
+      {slots.isLoading ? <PageLoader /> : open.length === 0 ? (
+        <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">No free slot on this day. Try another day.</p>
+      ) : (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {open.map((sl) => (
+            <button key={sl.start} type="button" onClick={() => onChange(sl.start)}
+              className={`rounded-lg border px-2 py-2 text-sm ${value === sl.start ? "border-brand-600 bg-brand-50 font-semibold text-brand-700" : "border-slate-200 hover:bg-slate-50"}`}>
+              {timeOnly(sl.start)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Download the PDF invoice with the login token (a plain link would not send it). */
+function InvoiceButton({ booking }) {
+  const [busy, setBusy] = useState(false);
+  const download = async () => {
+    setBusy(true);
+    try {
+      const r = await api.get(`/bookings/${booking.id}/invoice/`, { responseType: "blob" });
+      const url = URL.createObjectURL(r.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Homigo-invoice-${booking.booking_no}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) {
+      toast.error(e?.response?.status === 400 ? "The invoice is available once the job is completed." : errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <button className="btn-secondary" onClick={download} disabled={busy}><Download className="h-4 w-4" /> {busy ? "Preparing…" : "Download invoice"}</button>;
+}
+
+/** Warranty status + free rework request on a completed booking (BRD 14.3). */
+function WarrantyCard({ booking, onRequest }) {
+  const w = booking.rework;
+  if (!w || (!w.until && !w.open_rework)) return null;
+  const active = w.allowed;
+  return (
+    <div className={`card flex flex-wrap items-center justify-between gap-3 text-sm ${active ? "border-emerald-200 bg-emerald-50/60" : ""}`}>
+      <div className="flex items-start gap-3">
+        <ShieldCheck className={`h-6 w-6 shrink-0 ${active ? "text-emerald-600" : "text-slate-400"}`} />
+        <div>
+          <p className="font-semibold">{active ? `Warranty active till ${dateOnly(w.until)}` : "Warranty"}</p>
+          <p className="text-slate-600">{active ? "Same problem again? The partner comes back free of cost." : w.reason}</p>
+        </div>
+      </div>
+      {active && <button className="btn-success btn-sm" onClick={onRequest}><RotateCcw className="h-4 w-4" /> Request free rework</button>}
+      {w.open_rework && <Link to={`/bookings/${w.open_rework}`} className="btn-secondary btn-sm">Open rework booking</Link>}
+    </div>
+  );
+}
+
 /** Customer 4: call support / SOS from any active booking (numbers come from admin settings). */
 function SupportBar({ bookingNo }) {
   const { data } = useQuery({ queryKey: ["support-contact"], queryFn: () => api.get("/public/support/").then((r) => r.data), staleTime: 600000 });
@@ -119,7 +225,11 @@ export default function BookingDetail() {
   const role = user.user_type;
   const qc = useQueryClient();
   const key = ["booking", id];
-  const { data: b, isLoading, error } = useQuery({ queryKey: key, queryFn: () => api.get(`/bookings/${id}/`).then((r) => r.data), refetchInterval: 15000 });
+  const { data: b, isLoading, error, dataUpdatedAt, refetch } = useQuery({
+    queryKey: key,
+    queryFn: () => api.get(`/bookings/${id}/`).then((r) => r.data),
+    refetchInterval: (q) => (["pending_acceptance", "searching"].includes(q.state.data?.status) ? 5000 : 15000),
+  });
   const [modal, setModal] = useState(null);
   const [input, setInput] = useState({});
 
@@ -130,11 +240,25 @@ export default function BookingDetail() {
       setModal(null);
       setInput({});
       qc.invalidateQueries({ queryKey: key });
+      ["bookings", "live"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    },
+    onError: (e) => {
+      toast.error(errorMessage(e));
+      qc.invalidateQueries({ queryKey: key }); // the booking may have moved on meanwhile
+    },
+  });
+  const run = (path, body) => act.mutate({ path, body });
+  const nav = useNavigate();
+  const rework = useMutation({
+    mutationFn: (body) => api.post(`/bookings/${id}/rework/`, body).then((r) => r.data),
+    onSuccess: (rw) => {
+      toast.success("Rework requested — the partner will confirm soon");
+      setModal(null);
       qc.invalidateQueries({ queryKey: ["bookings"] });
+      nav(`/bookings/${rw.id}`);
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
-  const run = (path, body) => act.mutate({ path, body });
 
   const eligible = useQuery({
     queryKey: ["eligible", id],
@@ -154,6 +278,7 @@ export default function BookingDetail() {
   const field = ["coworker", "partner"].includes(role);
   const canCancel = ["customer", "partner", "admin"].includes(role) && !["completed", "cancelled", "in_progress", "completion_requested", "no_show"].includes(s);
   const pendingAddons = b.items.filter((i) => i.addon_status === "pending");
+  const waiting = pendingAddons.length > 0; // no payment or completion until the customer answers
 
   return (
     <div className="space-y-6">
@@ -163,8 +288,17 @@ export default function BookingDetail() {
           <h1 className="text-2xl font-bold">{b.service_name}</h1>
           <p className="text-sm text-slate-500">{dateTime(b.scheduled_start)} · {b.partner_name || "Finding the nearest professional"}</p>
         </div>
-        <Badge status={s}>{b.status_label}</Badge>
+        <Badge status={s}>{b.no_pro_available ? b.status_label : statusLabel(s)}</Badge>
       </div>
+
+      {b.parent_booking_no && (
+        <div className="card flex items-center gap-3 border-emerald-200 bg-emerald-50 text-sm">
+          <RotateCcw className="h-5 w-5 text-emerald-700" />
+          <p className="text-emerald-900"><b>Free warranty rework</b> for booking {b.parent_booking && role === "customer" ? <Link className="underline" to={`/bookings/${b.parent_booking}`}>{b.parent_booking_no}</Link> : b.parent_booking_no}. Nothing to pay.{b.rework_reason && <> Reported issue: “{b.rework_reason}”</>}</p>
+        </div>
+      )}
+
+      {role === "customer" && s === "completed" && <WarrantyCard booking={b} onRequest={() => { setInput({}); setModal("rework"); }} />}
 
       {b.no_pro_available && (
         <div className="card border-amber-200 bg-amber-50 text-sm">
@@ -176,13 +310,12 @@ export default function BookingDetail() {
 
       {["coworker", "customer"].includes(role) && ["confirmed", "assigned", "on_the_way", "arrived", "in_progress", "completion_requested"].includes(s) && <SupportBar bookingNo={b.booking_no} />}
 
-      {s === "searching" && b.searching && (
-        <div className="card flex items-center gap-3 border-amber-200 bg-amber-50">
-          <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" /><span className="relative inline-flex h-3 w-3 rounded-full bg-amber-500" /></span>
-          <div className="text-sm">
-            <p className="font-semibold text-amber-900">Finding the nearest professional…</p>
-            <p className="text-amber-800">Sent to {b.searching.partners_notified} nearby verified {b.searching.partners_notified === 1 ? "partner" : "partners"} (round {b.searching.round}). The first to accept gets your job. You will be notified.</p>
-          </div>
+      {role === "customer" && ["pending_acceptance", "searching"].includes(s) && <WaitCard booking={b} at={dataUpdatedAt} onEnd={refetch} />}
+
+      {field && waiting && (
+        <div className="card border-amber-300 bg-amber-50 text-sm" role="status">
+          <p className="font-semibold text-amber-950">Waiting for the customer to approve</p>
+          <p className="text-amber-900">{pendingAddons.map((i) => `${i.name} x${i.quantity} (${money(i.total)})`).join(", ")}. Do not take payment yet. The customer has a popup to approve or reject it, and the bill updates here.</p>
         </div>
       )}
 
@@ -215,22 +348,15 @@ export default function BookingDetail() {
 
       {pendingAddons.length > 0 && role === "customer" && (
         <div className="card border-amber-300 bg-amber-50">
-          <p className="mb-2 font-semibold text-amber-900">Approve extra work</p>
-          {pendingAddons.map((i) => (
-            <div key={i.id} className="flex items-center justify-between py-1 text-sm">
-              <span>{i.name} x{i.quantity} — {money(i.total)}</span>
-              <span className="flex gap-2">
-                <button className="btn-success btn-sm" onClick={() => run(`addons/${i.id}/approve`)}>Approve</button>
-                <button className="btn-secondary btn-sm" onClick={() => run(`addons/${i.id}/reject`)}>Reject</button>
-              </span>
-            </div>
-          ))}
+          <p className="font-semibold text-amber-900">Approve extra work or material</p>
+          <AddonList items={pendingAddons} busy={act.isPending} onDecide={(i, d) => run(`addons/${i.id}/${d}`)} />
         </div>
       )}
 
       <div className="flex flex-wrap gap-2">
         {role === "partner" && s === "pending_acceptance" && (
           <>
+            <Countdown seconds={b.seconds_left} at={dataUpdatedAt} onEnd={refetch} className="mr-2 text-base" />
             <button className="btn-success" onClick={() => run("accept")}>Accept booking</button>
             <button className="btn-danger" onClick={() => setModal("reject")}>Reject</button>
           </>
@@ -248,17 +374,21 @@ export default function BookingDetail() {
         {field && s === "in_progress" && (
           <>
             <button className="btn-secondary" onClick={() => setModal("addon")}>Add extra work / material</button>
-            <button className="btn-primary" onClick={() => setModal("complete")}>Complete job (OTP)</button>
-            <button className="btn-secondary" onClick={() => run("request-completion")}>Ask customer to confirm</button>
+            <button className="btn-primary" disabled={waiting} onClick={() => setModal("complete")}>Complete job (OTP)</button>
+            <button className="btn-secondary" disabled={waiting} onClick={() => run("request-completion")}>Ask customer to confirm</button>
           </>
         )}
         {field && s === "completion_requested" && <button className="btn-primary" onClick={() => setModal("complete")}>Complete with OTP</button>}
         {field && b.payment_mode === "cash" && ["in_progress", "completion_requested"].includes(s) && !b.cash_collected && (
-          <button className="btn-secondary" onClick={() => run("cash-collected")}>Mark cash collected ({money(b.total)})</button>
+          <button className="btn-secondary" disabled={waiting} onClick={() => run("cash-collected")}>Mark cash collected ({money(b.total)})</button>
         )}
         {role === "customer" && s === "completion_requested" && <button className="btn-success" onClick={() => run("confirm-completion")}>Confirm work completed</button>}
+        {role === "customer" && b.reschedule?.allowed && (
+          <button className="btn-secondary" onClick={() => { setInput({}); setModal("reschedule"); }}><CalendarClock className="h-4 w-4" /> Reschedule</button>
+        )}
         {canCancel && <button className="btn-secondary text-red-600" onClick={() => setModal("cancel")}>Cancel booking</button>}
-        {role === "customer" && <Link to={`/support?booking=${b.id}`} className="btn-secondary">Need help?</Link>}
+        {b.invoice_available && <InvoiceButton booking={b} />}
+        {role === "customer" && <Link to={`/support?booking=${b.id}`} className="btn-secondary"><Headphones className="h-4 w-4" /> Get help</Link>}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -299,7 +429,7 @@ export default function BookingDetail() {
           )}
           {role !== "customer" && b.tip_paid && <div className="card text-sm">Customer tipped <b>{money(b.tip_paid)}</b> — pass it 100% to {b.coworkers[0]?.name || "the professional"}.</div>}
           <div className="card">
-            <h3 className="mb-3 font-semibold">Timeline</h3>
+            <h3 className="mb-3 font-semibold">Booking status</h3>
             <Timeline history={b.history} />
           </div>
         </div>
@@ -339,6 +469,7 @@ export default function BookingDetail() {
         <button className="btn-danger mt-3 w-full" disabled={!input.reason} onClick={() => run("reject", { reason: input.reason })}>Reject</button>
       </Modal>
       <Modal open={modal === "cancel"} onClose={() => setModal(null)} title="Cancel booking">
+        {cancelPreview.data?.reason && <p className="mb-1 text-sm text-slate-600">{cancelPreview.data.reason}</p>}
         {cancelPreview.data && <p className="mb-3 text-sm">Cancellation fee: <b>{money(cancelPreview.data.fee)}</b>{Number(b.amount_paid) > 0 && <> · Refund: <b>{money(cancelPreview.data.refund)}</b></>}</p>}
         {Number(cancelPreview.data?.pay_now) > 0 && (
           <p className="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Pay the fee now (online or UPI QR). The booking is cancelled as soon as the payment goes through.</p>
@@ -396,6 +527,24 @@ export default function BookingDetail() {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={input.is_material ?? true} onChange={(e) => setInput({ ...input, is_material: e.target.checked })} /> This is material (no commission)</label>
           <button className="btn-primary w-full" disabled={!input.name || !input.price} onClick={() => run("addons", { name: input.name, price: input.price, quantity: input.quantity || 1, is_material: input.is_material ?? true })}>Send to customer for approval</button>
         </div>
+      </Modal>
+      <Modal open={modal === "reschedule"} onClose={() => setModal(null)} title="Reschedule booking" wide>
+        <p className="mb-1 text-sm text-slate-600">Now: <b>{dateTime(b.scheduled_start)}</b> with {b.partner_name}.</p>
+        <p className="mb-4 text-xs text-slate-500">Free · {b.reschedule?.left} {b.reschedule?.left === 1 ? "change" : "changes"} left. See the <Link to="/refund-policy" target="_blank" className="underline">reschedule policy</Link>.</p>
+        {modal === "reschedule" && <SlotPicker booking={b} value={input.start} onChange={(v) => setInput({ start: v })} />}
+        <button className="btn-primary mt-4 w-full" disabled={!input.start || act.isPending} onClick={() => run("reschedule", { scheduled_start: input.start })}>
+          {input.start ? `Move to ${dateTime(input.start)}` : "Pick a new time"}
+        </button>
+      </Modal>
+      <Modal open={modal === "rework"} onClose={() => setModal(null)} title="Request free rework" wide>
+        <p className="mb-3 text-sm text-slate-600">{b.partner_name} will come back at no cost to fix the same problem. Warranty till {b.rework?.until && dateOnly(b.rework.until)}.</p>
+        <Field label="What is wrong? *"><textarea className="input" rows={3} placeholder="e.g. The tap started leaking again from the same joint." value={input.issue || ""} onChange={(e) => setInput({ ...input, issue: e.target.value })} /></Field>
+        <p className="mb-2 mt-4 text-sm font-medium">When should they come?</p>
+        {modal === "rework" && <SlotPicker booking={b} value={input.start} onChange={(v) => setInput((x) => ({ ...x, start: v }))} />}
+        <button className="btn-success mt-4 w-full" disabled={!input.start || (input.issue || "").trim().length < 5 || rework.isPending}
+          onClick={() => rework.mutate({ issue: input.issue, scheduled_start: input.start })}>
+          {rework.isPending ? "Sending…" : "Send rework request"}
+        </button>
       </Modal>
       {modal === "pay" && <PayModal open purpose="booking" refId={b.id} amount={b.total} onClose={() => setModal(null)} onPaid={() => qc.invalidateQueries({ queryKey: key })} />}
     </div>

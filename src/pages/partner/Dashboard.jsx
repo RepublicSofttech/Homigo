@@ -3,7 +3,7 @@ import { AlertTriangle, BellRing, CalendarCheck, Clock, IndianRupee, Star, Walle
 import { Link, useNavigate } from "react-router-dom";
 import { api, errorCode } from "../../api/client";
 import { Badge, DataTable, PageHeader, PageLoader, StatCard } from "../../components/ui";
-import { dateTime, money } from "../../lib/format";
+import { dateTime, money, statusLabel } from "../../lib/format";
 
 export default function PartnerDashboard() {
   const nav = useNavigate();
@@ -30,7 +30,7 @@ export default function PartnerDashboard() {
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard to="/partner/requests" icon={BellRing} tone="amber" label="Open job requests" value={d.job_requests} hint="First to accept gets the job" />
-        <StatCard to="/partner/bookings?status=pending_acceptance" icon={Clock} tone="amber" label="Pending acceptance" value={d.pending_acceptance} hint="Accept within SLA" />
+        <StatCard to="/partner/bookings?status=pending_acceptance" icon={Clock} tone="amber" label="Pending acceptance" value={d.pending_acceptance} hint="Accept before the time runs out" />
         <StatCard to="/partner/bookings?bucket=today" icon={CalendarCheck} label="Today's jobs" value={d.today_jobs} hint={`${d.in_progress} in progress`} />
         <StatCard to="/partner/earnings" icon={IndianRupee} tone="green" label="Earnings this month" value={money(d.earnings_month)} hint={`Today ${money(d.earnings_today)}`} />
         <StatCard to="/partner/earnings" icon={Wallet} tone={Number(d.wallet_balance) < 0 ? "red" : "green"} label="Wallet balance" value={money(d.wallet_balance)} hint={Number(d.wallet_balance) < 0 ? "Commission due on cash jobs" : "Pending settlement"} />
@@ -43,7 +43,7 @@ export default function PartnerDashboard() {
           <DataTable rows={d.recent} onRowClick={(b) => nav(`/partner/bookings/${b.id}`)} columns={[
             { key: "booking_no", label: "Booking" }, { key: "service_name", label: "Service" },
             { key: "scheduled_start", label: "When", render: (b) => dateTime(b.scheduled_start) },
-            { key: "status", label: "Status", render: (b) => <Badge status={b.status} /> },
+            { key: "status", label: "Status", render: (b) => <Badge status={b.status}>{statusLabel(b.status)}</Badge> },
           ]} />
         </div>
         <div className="space-y-4">

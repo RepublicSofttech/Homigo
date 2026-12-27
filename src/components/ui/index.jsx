@@ -13,6 +13,12 @@ export function Badge({ status, children }) {
   );
 }
 
+/** Red count on menus and icons. Nothing at 0. */
+export function Count({ n, className = "" }) {
+  if (!n) return null;
+  return <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold tabular-nums text-white ${className}`} aria-label={`${n} new`}>{n > 99 ? "99+" : n}</span>;
+}
+
 export function Spinner({ className = "" }) {
   return <Loader2 className={`h-5 w-5 animate-spin text-brand-600 ${className}`} />;
 }
@@ -21,6 +27,15 @@ export function PageLoader() {
   return (
     <div className="flex justify-center py-16">
       <Spinner className="h-8 w-8" />
+    </div>
+  );
+}
+
+/** Grey placeholder tiles while a grid loads: no jump when the real cards arrive. */
+export function SkeletonGrid({ count = 8, className = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" }) {
+  return (
+    <div className={`grid gap-3 sm:gap-4 ${className}`} role="status" aria-label="Loading">
+      {Array.from({ length: count }, (_, i) => <div key={i} className="skeleton h-40" />)}
     </div>
   );
 }
@@ -84,8 +99,8 @@ export function Modal({ open, onClose, title, children, wide }) {
   // Portal to <body>: a parent with backdrop-blur/transform (e.g. the sticky header) would otherwise
   // trap this fixed overlay inside its own box and clip it.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-16" onClick={onClose}>
-      <div className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl bg-white shadow-xl`} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 pt-16 animate-fade" onClick={onClose}>
+      <div className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} animate-rise rounded-2xl bg-white shadow-xl`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h3 className="font-semibold text-slate-900">{title}</h3>
           <button onClick={onClose} className="rounded p-1 hover:bg-slate-100" aria-label="Close">

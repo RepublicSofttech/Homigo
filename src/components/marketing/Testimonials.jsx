@@ -23,19 +23,19 @@ export default function Testimonials({ audience = "customer", eyebrow, title, su
   const avg = (data.reduce((s, t) => s + t.rating, 0) / data.length).toFixed(1);
 
   return (
-    <section className={`py-20 ${dark ? "bg-slate-950 text-white" : "bg-gradient-to-b from-white to-brand-50/60"}`}>
+    <section className={`py-20 ${dark ? "bg-slate-950 text-white" : "bg-white"}`}>
       <div className="mx-auto max-w-6xl px-4">
         <Reveal>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <p className={`text-sm font-semibold uppercase tracking-wider ${dark ? "text-brand-200" : "text-brand-600"}`}>{eyebrow}</p>
+              {eyebrow && <p className={`text-sm font-semibold ${dark ? "text-brand-200" : "text-brand-600"}`}>{eyebrow}</p>}
               <h2 className="mt-1 text-3xl font-bold sm:text-4xl">{title}</h2>
-              {subtitle && <p className={`mt-2 ${dark ? "text-slate-400" : "text-slate-600"}`}>{subtitle}</p>}
+              {subtitle && <p className={`mt-2 ${dark ? "text-slate-300" : "text-slate-600"}`}>{subtitle}</p>}
             </div>
             <div className="flex items-center gap-4">
               <div className={`rounded-2xl px-4 py-2 text-center ${dark ? "bg-white/5" : "bg-white shadow-sm ring-1 ring-slate-200"}`}>
-                <p className="flex items-center justify-center gap-1 text-2xl font-extrabold">{avg}<Star className="h-5 w-5 fill-accent-500 text-accent-500" /></p>
-                <p className={`text-xs ${dark ? "text-slate-400" : "text-slate-500"}`}>{data.length} {data.length === 1 ? "story" : "stories"}</p>
+                <p className="flex items-center justify-center gap-1 text-2xl font-bold">{avg}<Star className="h-5 w-5 fill-accent-500 text-accent-500" /></p>
+                <p className={`text-xs ${dark ? "text-slate-300" : "text-slate-500"}`}>{data.length} {data.length === 1 ? "story" : "stories"}</p>
               </div>
               <div className="hidden gap-2 sm:flex">
                 {[[-1, ChevronLeft, "Previous"], [1, ChevronRight, "Next"]].map(([d, Icon, l]) => (
@@ -59,7 +59,7 @@ export default function Testimonials({ audience = "customer", eyebrow, title, su
                 <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ${AVATAR[i % AVATAR.length]}`}>{initials(t.name)}</span>
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{t.name}</p>
-                  <p className={`truncate text-xs ${dark ? "text-slate-400" : "text-slate-500"}`}>{[t.role, t.location].filter(Boolean).join(" · ")}</p>
+                  <p className={`truncate text-xs ${dark ? "text-slate-300" : "text-slate-500"}`}>{[t.role, t.location].filter(Boolean).join(" · ")}</p>
                 </div>
                 {t.verified_booking && (
                   <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"><BadgeCheck className="h-3.5 w-3.5" />Verified booking</span>

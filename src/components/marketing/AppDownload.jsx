@@ -8,7 +8,7 @@ import { Reveal } from "../Reveal";
 /* ---------- Phone frame ---------- */
 function Phone({ children, active }) {
   return (
-    <div className={`relative h-[480px] w-[236px] shrink-0 rounded-[2.6rem] bg-slate-900 p-[9px] shadow-2xl transition-all duration-500 ${active ? "scale-100 opacity-100" : "scale-[0.9] opacity-60"}`}>
+    <div className={`relative h-[480px] w-[236px] shrink-0 rounded-[2.6rem] bg-slate-900 p-[9px] shadow-lg transition-[transform,opacity] duration-300 ${active ? "scale-100 opacity-100" : "scale-[0.9] opacity-60"}`}>
       <div className="absolute left-1/2 top-[9px] z-10 h-5 w-24 -translate-x-1/2 rounded-b-2xl bg-slate-900" />
       <div className="relative h-full w-full overflow-hidden rounded-[2.1rem] bg-white text-slate-900">
         <div className="flex items-center justify-between px-5 pb-1 pt-2 text-[9px] font-semibold text-slate-500"><span>9:41</span><span>●●● ▮</span></div>
@@ -37,7 +37,7 @@ const Btn = ({ children, ghost }) => <div className={`rounded-xl py-2 text-cente
 const CUSTOMER_SCREENS = [
   ["Find a service", (
     <>
-      <Bar sub="Hi there 👋" title="What do you need today?" />
+      <Bar sub="Hi there" title="What do you need today?" />
       <div className="space-y-3 p-3">
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-[10px] text-slate-400"><Search className="h-3 w-3" />Search “tap leak”</div>
         <div className="grid grid-cols-3 gap-2">
@@ -45,7 +45,7 @@ const CUSTOMER_SCREENS = [
             <div key={t} className="flex flex-col items-center gap-1 rounded-xl bg-slate-50 py-2"><I className="h-4 w-4 text-brand-600" /><span className="text-[9px]">{t}</span></div>
           ))}
         </div>
-        <div className="rounded-xl bg-gradient-to-r from-brand-600 to-brand-800 p-3 text-white"><p className="text-[10px] opacity-80">Offer</p><p className="text-xs font-bold">₹100 off your first booking</p></div>
+        <div className="rounded-xl bg-brand-600 p-3 text-white"><p className="text-[10px] opacity-80">Offer</p><p className="text-xs font-bold">₹100 off your first booking</p></div>
         <Row icon={Wrench} t="Plumber" s="Starts at ₹149" />
       </div>
     </>
@@ -67,7 +67,7 @@ const CUSTOMER_SCREENS = [
   )],
   ["Track your pro", (
     <>
-      <div className="relative h-40 bg-[linear-gradient(135deg,#e0e7ff_25%,#eef2ff_25%,#eef2ff_50%,#e0e7ff_50%,#e0e7ff_75%,#eef2ff_75%)] bg-[length:24px_24px]">
+      <div className="relative h-40 bg-[linear-gradient(135deg,#eee8e0_25%,#f6f2ec_25%,#f6f2ec_50%,#eee8e0_50%,#eee8e0_75%,#f6f2ec_75%)] bg-[length:24px_24px]">
         <MapPin className="absolute left-[30%] top-[55%] h-6 w-6 fill-brand-600 text-white" />
         <Navigation className="absolute right-[28%] top-[25%] h-5 w-5 fill-amber-500 text-amber-500" />
         <span className="absolute bottom-2 left-3 rounded-full bg-white px-2 py-0.5 text-[9px] font-bold shadow">Arriving in 12 min</span>
@@ -86,7 +86,7 @@ const CUSTOMER_SCREENS = [
       <div className="space-y-3 p-3 text-center">
         <KeyRound className="mx-auto mt-2 h-8 w-8 text-brand-600" />
         <p className="text-[11px] text-slate-600">Share this OTP only when the pro is at your door</p>
-        <div className="flex justify-center gap-1.5">{["4", "8", "2", "1"].map((n, i) => <span key={i} className="flex h-10 w-9 items-center justify-center rounded-lg bg-slate-100 text-lg font-extrabold">{n}</span>)}</div>
+        <div className="flex justify-center gap-1.5">{["4", "8", "2", "1"].map((n, i) => <span key={i} className="flex h-10 w-9 items-center justify-center rounded-lg bg-slate-100 text-lg font-bold">{n}</span>)}</div>
         <div className="rounded-xl bg-amber-50 p-2.5 text-left text-[10px] text-amber-800"><b>Extra work?</b> You approve it in the app before it's added to the bill.</div>
       </div>
     </>
@@ -113,7 +113,7 @@ const PARTNER_SCREENS = [
         <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3">
           <div className="flex items-center justify-between"><p className="text-[11px] font-bold">Home Deep Cleaning</p><span className="rounded-full bg-amber-200 px-1.5 text-[9px] font-bold text-amber-800">04:32</span></div>
           <p className="mt-1 text-[9px] text-slate-600">Sector 21 · 2.4 km · Tue 10 AM</p>
-          <p className="mt-2 text-base font-extrabold">₹1,499</p>
+          <p className="mt-2 text-base font-bold">₹1,499</p>
           <div className="mt-2 grid grid-cols-2 gap-1.5"><Btn ghost>Decline</Btn><Btn>Accept</Btn></div>
         </div>
         <Row icon={Clock} t="Plumber · Tap repair" s="Waiting for you · 3 km" right="₹249" />
@@ -203,15 +203,13 @@ export default function AppDownload({ audience = "customer" }) {
 
   const copy = audience === "partner"
     ? { eyebrow: "Partner & professional app", title: "Run your business from your phone", text: "Accept jobs, assign your team, track every visit and see your earnings — your professionals get their own job app too.", points: ["Instant job alerts with a timer", "Assign & track your team", "Earnings, tips and settlements"] }
-    : { eyebrow: "Homigo app", title: "Book, track and pay — all in one app", text: "Book a verified pro in under 2 minutes, track them live, start the job with your OTP, and pay the way you like.", points: ["Live tracking of your pro", "OTP-secured start & finish", "Rate, tip and rebook in a tap"] };
+    : { eyebrow: "Homigo app", title: "Book, track and pay in one app", text: "Book a verified pro in under 2 minutes, follow every step, start the job with your OTP, and pay the way you like.", points: ["Status updates at every step", "OTP-secured start & finish", "Rate, tip and rebook in a tap"] };
 
   return (
     <section className="relative overflow-hidden bg-slate-950 py-20 text-white">
-      <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-accent-500/10 blur-3xl" />
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 lg:grid-cols-5">
         <Reveal className="min-w-0 lg:col-span-2">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">{copy.eyebrow}</p>
+          <p className="text-sm font-semibold text-brand-200">{copy.eyebrow}</p>
           <h2 className="mt-2 text-3xl font-bold sm:text-4xl">{copy.title}</h2>
           <p className="mt-4 text-slate-300">{copy.text}</p>
           <ul className="mt-6 space-y-2">
@@ -223,11 +221,11 @@ export default function AppDownload({ audience = "customer" }) {
                 className="relative flex cursor-default items-center gap-3 rounded-xl border border-white/20 bg-black px-4 py-2.5">
                 <Icon className="h-6 w-6" />
                 <div className="leading-tight"><p className="text-[10px] text-slate-300">{small}</p><p className="text-base font-semibold">{big}</p></div>
-                <span className="absolute -right-2 -top-2 rounded-full bg-accent-500 px-2 py-0.5 text-[10px] font-bold text-white">Soon</span>
+                <span className="absolute -right-2 -top-2 rounded-full bg-accent-500 px-2 py-0.5 text-[10px] font-bold text-slate-900">Soon</span>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-slate-500">iOS and Android apps are coming soon. Until then, everything works on this website.</p>
+          <p className="mt-3 text-xs text-slate-300">iOS and Android apps are coming soon. Until then, everything works on this website.</p>
         </Reveal>
 
         <Reveal delay={120} className="min-w-0 lg:col-span-3">
@@ -249,7 +247,7 @@ export default function AppDownload({ audience = "customer" }) {
                 <button key={label} type="button" onClick={() => go(i)} aria-label={label} className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-white" : "w-2 bg-white/30 hover:bg-white/50"}`} />
               ))}
             </div>
-            <p className="text-[11px] text-slate-500">App preview — sample screens</p>
+            <p className="text-xs text-slate-300">App preview — sample screens</p>
           </div>
         </Reveal>
       </div>

@@ -1,38 +1,61 @@
 import {
   BadgeCheck, BarChart3, Bell, BellRing, Briefcase, CalendarCheck, ClipboardList, CreditCard, Headphones, LayoutDashboard,
-  ListChecks, Settings as SettingsIcon, ShieldCheck, Star, Tag, UserCog, Users as UsersIcon, Wallet, Wrench, Quote, MessagesSquare,
+  ListChecks, Settings as SettingsIcon, ShieldCheck, Star, Tag, UserCog, Users as UsersIcon, Wallet, Wrench, Quote, MessagesSquare, Inbox, MapPinned,
 } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
-import BookingDetail from "./components/BookingDetail";
-import BookingList from "./components/BookingList";
-import PanelLayout from "./components/layout/PanelLayout";
 import PublicLayout from "./components/layout/PublicLayout";
 import RequireAuth from "./components/layout/RequireAuth";
-import { Empty } from "./components/ui";
-import AdminDashboard from "./pages/admin/Dashboard";
-import Verification from "./pages/admin/Verification";
-import AssistChats from "./pages/admin/AssistChats";
-import { AuditLogs, Catalogue, Coworkers, Finance, OffersAdmin, Partners, Plans, ReviewsModeration, Settings, TestimonialsAdmin, Users } from "./pages/admin/Admin";
-import Jobs from "./pages/coworker/Jobs";
-import Account from "./pages/customer/Account";
-import Support from "./pages/customer/Support";
-import PartnerDashboard from "./pages/partner/Dashboard";
-import Earnings from "./pages/partner/Earnings";
-import JobRequests from "./pages/partner/JobRequests";
-import Onboarding from "./pages/partner/Onboarding";
-import RateCard from "./pages/partner/RateCard";
-import PartnerReviews from "./pages/partner/Reviews";
-import Subscription from "./pages/partner/Subscription";
-import Team from "./pages/partner/Team";
+import { Empty, PageLoader } from "./components/ui";
 import Home from "./pages/public/Home";
-import Login from "./pages/public/Login";
-import Notifications from "./pages/public/Notifications";
-import ServiceDetail from "./pages/public/ServiceDetail";
-import Services from "./pages/public/Services";
-import FaqPage from "./pages/public/FaqPage";
-import HowItWorks from "./pages/public/HowItWorks";
-import PartnerJoin from "./pages/public/PartnerJoin";
-import { About, Offers } from "./pages/public/Static";
+
+// Every page is its own small file, downloaded when it is first opened. Home ships with the first load.
+const BookingDetail = lazy(() => import("./components/BookingDetail"));
+const BookingList = lazy(() => import("./components/BookingList"));
+const PanelLayout = lazy(() => import("./components/layout/PanelLayout"));
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Verification = lazy(() => import("./pages/admin/Verification"));
+const AssistChats = lazy(() => import("./pages/admin/AssistChats"));
+const admin = () => import("./pages/admin/Admin");
+const AuditLogs = lazy(() => admin().then((m) => ({ default: m.AuditLogs })));
+const Catalogue = lazy(() => admin().then((m) => ({ default: m.Catalogue })));
+const ContactMessages = lazy(() => admin().then((m) => ({ default: m.ContactMessages })));
+const Coworkers = lazy(() => admin().then((m) => ({ default: m.Coworkers })));
+const Finance = lazy(() => admin().then((m) => ({ default: m.Finance })));
+const OffersAdmin = lazy(() => admin().then((m) => ({ default: m.OffersAdmin })));
+const Partners = lazy(() => admin().then((m) => ({ default: m.Partners })));
+const Plans = lazy(() => admin().then((m) => ({ default: m.Plans })));
+const ReviewsModeration = lazy(() => admin().then((m) => ({ default: m.ReviewsModeration })));
+const ServiceLeads = lazy(() => admin().then((m) => ({ default: m.ServiceLeads })));
+const Settings = lazy(() => admin().then((m) => ({ default: m.Settings })));
+const TestimonialsAdmin = lazy(() => admin().then((m) => ({ default: m.TestimonialsAdmin })));
+const Users = lazy(() => admin().then((m) => ({ default: m.Users })));
+const Jobs = lazy(() => import("./pages/coworker/Jobs"));
+const Account = lazy(() => import("./pages/customer/Account"));
+const Support = lazy(() => import("./pages/customer/Support"));
+const PartnerDashboard = lazy(() => import("./pages/partner/Dashboard"));
+const Earnings = lazy(() => import("./pages/partner/Earnings"));
+const JobRequests = lazy(() => import("./pages/partner/JobRequests"));
+const Onboarding = lazy(() => import("./pages/partner/Onboarding"));
+const RateCard = lazy(() => import("./pages/partner/RateCard"));
+const PartnerReviews = lazy(() => import("./pages/partner/Reviews"));
+const Subscription = lazy(() => import("./pages/partner/Subscription"));
+const Team = lazy(() => import("./pages/partner/Team"));
+const Login = lazy(() => import("./pages/public/Login"));
+const Notifications = lazy(() => import("./pages/public/Notifications"));
+const ServiceDetail = lazy(() => import("./pages/public/ServiceDetail"));
+const Services = lazy(() => import("./pages/public/Services"));
+const FaqPage = lazy(() => import("./pages/public/FaqPage"));
+const HowItWorks = lazy(() => import("./pages/public/HowItWorks"));
+const PartnerJoin = lazy(() => import("./pages/public/PartnerJoin"));
+const staticPages = () => import("./pages/public/Static");
+const About = lazy(() => staticPages().then((m) => ({ default: m.About })));
+const Offers = lazy(() => staticPages().then((m) => ({ default: m.Offers })));
+const Contact = lazy(() => import("./pages/public/Contact"));
+const policies = () => import("./pages/public/Policies");
+const Privacy = lazy(() => policies().then((m) => ({ default: m.Privacy })));
+const RefundPolicy = lazy(() => policies().then((m) => ({ default: m.RefundPolicy })));
+const Terms = lazy(() => policies().then((m) => ({ default: m.Terms })));
 
 const partnerMenu = [
   { section: "Overview", items: [
@@ -90,6 +113,8 @@ const adminMenu = [
   { section: "Customers & content", items: [
     { to: "/admin/tickets", label: "Support tickets", icon: Headphones },
     { to: "/admin/chats", label: "Chat sessions", icon: MessagesSquare },
+    { to: "/admin/contact-messages", label: "Contact messages", icon: Inbox },
+    { to: "/admin/leads", label: "Unserved leads", icon: MapPinned },
     { to: "/admin/reviews", label: "Reviews", icon: Star },
     { to: "/admin/testimonials", label: "Testimonials", icon: Quote },
   ] },
@@ -105,6 +130,7 @@ const NotFound = () => <div className="mx-auto max-w-xl p-10"><Empty title="Page
 
 export default function App() {
   return (
+    <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
@@ -112,10 +138,15 @@ export default function App() {
         <Route path="services/:id" element={<ServiceDetail />} />
         <Route path="offers" element={<Offers />} />
         <Route path="about" element={<About />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="refund-policy" element={<RefundPolicy />} />
         <Route path="partner/join" element={<PartnerJoin />} />
         <Route path="how-it-works" element={<HowItWorks />} />
         <Route path="faq" element={<FaqPage />} />
         <Route path="login" element={<Login />} />
+        <Route path="staff/login" element={<Login staff />} />
         <Route path="bookings" element={<RequireAuth roles={["customer"]}><div className="mx-auto max-w-6xl px-4 py-8"><BookingList title="My bookings" basePath="/bookings" showPartner /></div></RequireAuth>} />
         <Route path="bookings/:id" element={<RequireAuth roles={["customer"]}><div className="mx-auto max-w-6xl px-4 py-8"><BookingDetail /></div></RequireAuth>} />
         <Route path="account" element={<RequireAuth roles={["customer"]}><Account /></RequireAuth>} />
@@ -162,13 +193,14 @@ export default function App() {
         <Route path="testimonials" element={<TestimonialsAdmin />} />
         <Route path="tickets" element={<Support admin />} />
         <Route path="chats" element={<AssistChats />} />
+        <Route path="contact-messages" element={<ContactMessages />} />
+        <Route path="leads" element={<ServiceLeads />} />
         <Route path="users" element={<Users />} />
         <Route path="settings" element={<Settings />} />
         <Route path="audit" element={<AuditLogs />} />
         <Route path="notifications" element={<Notifications embedded />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
-
-
