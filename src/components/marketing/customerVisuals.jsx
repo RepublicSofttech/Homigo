@@ -11,8 +11,8 @@ const Row = ({ children, on }) => <div className={`flex items-center justify-bet
 
 export const CUSTOMER_VISUALS = [
   <Card key="pick" title="Plumber">
-    <Row on><span>Tap repair</span><b>₹149</b></Row>
-    <Row><span>Pipe leak</span><b>₹249</b></Row>
+    <Row on><span>Tap repair</span><CheckCircle2 className="h-5 w-5 text-brand-600" /></Row>
+    <Row><span>Pipe leak</span></Row>
     <div className="grid grid-cols-3 gap-2 pt-2 text-center text-sm font-semibold">
       {["9 AM", "10 AM", "11 AM"].map((t, i) => <span key={t} className={`rounded-lg py-2 ${i === 1 ? "bg-slate-900 text-white" : "bg-slate-100"}`}>{t}</span>)}
     </div>
@@ -31,7 +31,7 @@ export const CUSTOMER_VISUALS = [
     <p className="pt-1 text-sm text-slate-600">Tell them this start OTP.</p>
   </Card>,
   <Card key="pay" title="Job done">
-    <Row><span>Tap repair</span><b>₹149</b></Row>
+    <Row><span>Tap repair</span><CheckCircle2 className="h-5 w-5 text-emerald-600" /></Row>
     <Row><span>Paid by UPI</span><CheckCircle2 className="h-5 w-5 text-emerald-600" /></Row>
     <div className="flex justify-center gap-1.5 pt-2">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className="h-7 w-7 fill-accent-500 text-accent-500" />)}</div>
   </Card>,

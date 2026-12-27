@@ -241,7 +241,7 @@ export default function PartnerJoin() {
         cta={["Register as partner", "/login?as=partner"]} more={["Partner FAQs", "/faq?for=partner"]} />
 
       {/* Calculator */}
-      <section id="calculator" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
+      <section id="calculator" className="mx-auto max-w-6xl px-4 py-20">
         <Reveal><SectionTitle eyebrow="Earnings calculator" title="See what you could earn" subtitle="Move the sliders to match your business." /></Reveal>
         <Reveal><EarningsCalculator plans={plans.data || []} /></Reveal>
       </section>

@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, KeyRound, MapPin, Search, Star, ThumbsUp, UserCheck } from "lucide-react";
+import { ArrowRight, KeyRound, Search, Star, ThumbsUp, UserCheck } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, listOf } from "../../api/client";
 import { CUSTOMER_VISUALS } from "../../components/marketing/customerVisuals";
+import { LocationPicker } from "../../components/layout/PublicLayout";
 import ProcessStage from "../../components/marketing/ProcessStage";
 import Testimonials from "../../components/marketing/Testimonials";
-import { CountUp, Faq, Reveal } from "../../components/Reveal";
+import { Faq, Reveal } from "../../components/Reveal";
 import ServiceCard, { serviceLink } from "../../components/ServiceCard";
 import { SkeletonGrid } from "../../components/ui";
 import { FAQS } from "../../content/faqs";
@@ -77,7 +78,7 @@ function StatsBand() {
         {items.slice(0, 4).map((s) => (
           <Reveal key={s.label}>
             <p className="font-display text-4xl font-bold text-white sm:text-5xl">
-              {s.rating ? <>{s.value}<Star className="ml-1 inline h-8 w-8 fill-accent-500 text-accent-500" /></> : <CountUp value={s.value} suffix={s.suffix || ""} />}
+              {s.rating ? <>{s.value}<Star className="ml-1 inline h-8 w-8 fill-accent-500 text-accent-500" /></> : <>{s.value.toLocaleString("en-IN")}{s.suffix}</>}
             </p>
             <p className="mt-2 text-sm text-slate-300">{s.label}</p>
           </Reveal>
@@ -90,7 +91,6 @@ function StatsBand() {
 /** What + when. An exact service name opens its booking page; anything else ("tap leak") goes to search. The day is carried along. */
 function BookingCard({ services }) {
   const nav = useNavigate();
-  const { location } = useLocation2();
   const [what, setWhat] = useState("");
   const [day, setDay] = useState(todayISO());
   const days = [0, 1, 2].map((n) => {
@@ -112,7 +112,8 @@ function BookingCard({ services }) {
         <datalist id="home-services">{services.map((s) => <option key={s.id} value={s.name} />)}</datalist>
       </div>
       <fieldset>
-        <legend className="mb-1.5 flex items-center gap-1 text-sm text-slate-500">When? <span className="ml-2 inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{location.name}</span></legend>
+        <legend className="sr-only">When?</legend>
+        <div className="mb-1.5 flex items-center justify-between gap-3 text-sm text-slate-500"><span aria-hidden="true">When?</span><LocationPicker plain /></div>
         <div className="flex flex-wrap gap-2">
           {days.map(([iso, label]) => (
             <button key={iso} type="button" aria-pressed={day === iso} onClick={() => setDay(iso)}
@@ -188,8 +189,9 @@ function WhenNear({ children, minHeight }) {
 
 export default function Home() {
   usePageMeta();
+  const { location } = useLocation2();
   const cats = useQuery({ queryKey: ["categories"], queryFn: () => api.get("/categories/").then((r) => r.data) });
-  const services = useQuery({ queryKey: ["services", "home"], queryFn: () => api.get("/services/?page_size=8").then((r) => listOf(r.data)) });
+  const services = useQuery({ queryKey: ["services", "home", location.lat, location.lng], queryFn: () => api.get(`/services/?page_size=8&lat=${location.lat}&lng=${location.lng}`).then((r) => listOf(r.data)) });
   const offers = useQuery({ queryKey: ["offers"], queryFn: () => api.get("/offers/").then((r) => r.data) });
   const list = services.data || [];
 

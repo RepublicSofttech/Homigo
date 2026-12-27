@@ -3,7 +3,7 @@ import { Activity, AlertTriangle, BadgeCheck, IndianRupee, ShoppingBag, Users } 
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import { Badge, PageHeader, PageLoader, StatCard } from "../../components/ui";
-import { money } from "../../lib/format";
+import { money, statusLabel } from "../../lib/format";
 
 export default function AdminDashboard() {
   const { data: d, isLoading } = useQuery({ queryKey: ["admin-dashboard"], queryFn: () => api.get("/admin/dashboard/").then((r) => r.data), refetchInterval: 30000 });
@@ -37,7 +37,7 @@ export default function AdminDashboard() {
           <h2 className="mb-4 font-semibold">Bookings by status</h2>
           <div className="space-y-2">
             {Object.entries(d.bookings_by_status).map(([s, c]) => (
-              <Link key={s} to={`/admin/bookings?status=${s}`} className="flex items-center justify-between rounded px-1 text-sm hover:bg-slate-50"><Badge status={s} /><b>{c}</b></Link>
+              <Link key={s} to={`/admin/bookings?status=${s}`} className="flex items-center justify-between rounded px-1 text-sm hover:bg-slate-50"><Badge status={s}>{statusLabel(s)}</Badge><b>{c}</b></Link>
             ))}
             {!Object.keys(d.bookings_by_status).length && <p className="text-sm text-slate-500">No bookings yet</p>}
           </div>

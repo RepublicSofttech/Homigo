@@ -5,23 +5,44 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { dateOnly, dateTime, money, timeOnly, titleCase, todayISO } from "../lib/format";
+import { dateOnly, dateTime, money, statusLabel, timeOnly, titleCase, todayISO } from "../lib/format";
+import Countdown, { clock, useSecondsLeft } from "./Countdown";
+import { AddonList } from "./LiveAlerts";
 import PayModal from "./PayModal";
 import { Badge, ErrorBox, Field, Modal, PageLoader } from "./ui";
 
+/** Newest step first, so the current status is visible without scrolling. */
 function Timeline({ history }) {
   return (
     <ol className="space-y-3">
-      {history.map((h, i) => (
-        <li key={i} className="flex gap-3">
-          {i === history.length - 1 ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-brand-600" /> : <Circle className="mt-0.5 h-4 w-4 text-slate-300" />}
+      {[...history].reverse().map((h, i) => (
+        <li key={history.length - i} className="flex gap-3">
+          {i === 0 ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-brand-600" /> : <Circle className="mt-0.5 h-4 w-4 text-slate-300" />}
           <div>
-            <p className="text-sm font-medium">{titleCase(h.to_status)}</p>
+            <p className={`text-sm ${i === 0 ? "font-bold text-slate-900" : "font-medium text-slate-600"}`}>{statusLabel(h.to_status)}{i === 0 && <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">Now</span>}</p>
             <p className="text-xs text-slate-500">{dateTime(h.created_at)} · {h.actor_name}{h.note ? ` · ${h.note}` : ""}</p>
           </div>
         </li>
       ))}
     </ol>
+  );
+}
+
+/** What is happening with the customer's request right now, with the time left for the partner to answer. */
+function WaitCard({ booking, at, onEnd }) {
+  const left = useSecondsLeft(booking.seconds_left, at, onEnd);
+  const direct = booking.status === "pending_acceptance";
+  const n = booking.searching?.partners_notified || 0;
+  return (
+    <div className="card flex items-center gap-4 border-amber-200 bg-amber-50" role="status">
+      {booking.seconds_left != null && <span className={`flex h-16 min-w-16 shrink-0 items-center justify-center rounded-full bg-white px-2 font-display text-xl font-bold tabular-nums ring-4 ${left < 20 ? "text-red-600 ring-red-200" : "text-amber-800 ring-amber-300"}`}>{left ? clock(left) : "…"}</span>}
+      <div className="text-sm">
+        <p className="text-base font-semibold text-amber-950">{direct ? `Waiting for ${booking.partner_name} to accept` : "Finding another professional near you"}</p>
+        <p className="text-amber-900">{direct
+          ? "If they do not accept in time, we ask other professionals near you."
+          : `${n} nearby ${n === 1 ? "partner has" : "partners have"} your request. The first to accept gets your job.`} You will get a message here. Cancelling is free until someone accepts.</p>
+      </div>
+    </div>
   );
 }
 
@@ -204,7 +225,11 @@ export default function BookingDetail() {
   const role = user.user_type;
   const qc = useQueryClient();
   const key = ["booking", id];
-  const { data: b, isLoading, error } = useQuery({ queryKey: key, queryFn: () => api.get(`/bookings/${id}/`).then((r) => r.data), refetchInterval: 15000 });
+  const { data: b, isLoading, error, dataUpdatedAt, refetch } = useQuery({
+    queryKey: key,
+    queryFn: () => api.get(`/bookings/${id}/`).then((r) => r.data),
+    refetchInterval: (q) => (["pending_acceptance", "searching"].includes(q.state.data?.status) ? 5000 : 15000),
+  });
   const [modal, setModal] = useState(null);
   const [input, setInput] = useState({});
 
@@ -215,9 +240,12 @@ export default function BookingDetail() {
       setModal(null);
       setInput({});
       qc.invalidateQueries({ queryKey: key });
-      qc.invalidateQueries({ queryKey: ["bookings"] });
+      ["bookings", "live"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
     },
-    onError: (e) => toast.error(errorMessage(e)),
+    onError: (e) => {
+      toast.error(errorMessage(e));
+      qc.invalidateQueries({ queryKey: key }); // the booking may have moved on meanwhile
+    },
   });
   const run = (path, body) => act.mutate({ path, body });
   const nav = useNavigate();
@@ -250,6 +278,7 @@ export default function BookingDetail() {
   const field = ["coworker", "partner"].includes(role);
   const canCancel = ["customer", "partner", "admin"].includes(role) && !["completed", "cancelled", "in_progress", "completion_requested", "no_show"].includes(s);
   const pendingAddons = b.items.filter((i) => i.addon_status === "pending");
+  const waiting = pendingAddons.length > 0; // no payment or completion until the customer answers
 
   return (
     <div className="space-y-6">
@@ -259,7 +288,7 @@ export default function BookingDetail() {
           <h1 className="text-2xl font-bold">{b.service_name}</h1>
           <p className="text-sm text-slate-500">{dateTime(b.scheduled_start)} · {b.partner_name || "Finding the nearest professional"}</p>
         </div>
-        <Badge status={s}>{b.status_label}</Badge>
+        <Badge status={s}>{b.no_pro_available ? b.status_label : statusLabel(s)}</Badge>
       </div>
 
       {b.parent_booking_no && (
@@ -281,13 +310,12 @@ export default function BookingDetail() {
 
       {["coworker", "customer"].includes(role) && ["confirmed", "assigned", "on_the_way", "arrived", "in_progress", "completion_requested"].includes(s) && <SupportBar bookingNo={b.booking_no} />}
 
-      {s === "searching" && b.searching && (
-        <div className="card flex items-center gap-3 border-amber-200 bg-amber-50">
-          <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" /><span className="relative inline-flex h-3 w-3 rounded-full bg-amber-500" /></span>
-          <div className="text-sm">
-            <p className="font-semibold text-amber-900">Finding the nearest professional…</p>
-            <p className="text-amber-800">Sent to {b.searching.partners_notified} nearby verified {b.searching.partners_notified === 1 ? "partner" : "partners"} (round {b.searching.round}). The first to accept gets your job. You will be notified.</p>
-          </div>
+      {role === "customer" && ["pending_acceptance", "searching"].includes(s) && <WaitCard booking={b} at={dataUpdatedAt} onEnd={refetch} />}
+
+      {field && waiting && (
+        <div className="card border-amber-300 bg-amber-50 text-sm" role="status">
+          <p className="font-semibold text-amber-950">Waiting for the customer to approve</p>
+          <p className="text-amber-900">{pendingAddons.map((i) => `${i.name} x${i.quantity} (${money(i.total)})`).join(", ")}. Do not take payment yet. The customer has a popup to approve or reject it, and the bill updates here.</p>
         </div>
       )}
 
@@ -320,22 +348,15 @@ export default function BookingDetail() {
 
       {pendingAddons.length > 0 && role === "customer" && (
         <div className="card border-amber-300 bg-amber-50">
-          <p className="mb-2 font-semibold text-amber-900">Approve extra work</p>
-          {pendingAddons.map((i) => (
-            <div key={i.id} className="flex items-center justify-between py-1 text-sm">
-              <span>{i.name} x{i.quantity} — {money(i.total)}</span>
-              <span className="flex gap-2">
-                <button className="btn-success btn-sm" onClick={() => run(`addons/${i.id}/approve`)}>Approve</button>
-                <button className="btn-secondary btn-sm" onClick={() => run(`addons/${i.id}/reject`)}>Reject</button>
-              </span>
-            </div>
-          ))}
+          <p className="font-semibold text-amber-900">Approve extra work or material</p>
+          <AddonList items={pendingAddons} busy={act.isPending} onDecide={(i, d) => run(`addons/${i.id}/${d}`)} />
         </div>
       )}
 
       <div className="flex flex-wrap gap-2">
         {role === "partner" && s === "pending_acceptance" && (
           <>
+            <Countdown seconds={b.seconds_left} at={dataUpdatedAt} onEnd={refetch} className="mr-2 text-base" />
             <button className="btn-success" onClick={() => run("accept")}>Accept booking</button>
             <button className="btn-danger" onClick={() => setModal("reject")}>Reject</button>
           </>
@@ -353,13 +374,13 @@ export default function BookingDetail() {
         {field && s === "in_progress" && (
           <>
             <button className="btn-secondary" onClick={() => setModal("addon")}>Add extra work / material</button>
-            <button className="btn-primary" onClick={() => setModal("complete")}>Complete job (OTP)</button>
-            <button className="btn-secondary" onClick={() => run("request-completion")}>Ask customer to confirm</button>
+            <button className="btn-primary" disabled={waiting} onClick={() => setModal("complete")}>Complete job (OTP)</button>
+            <button className="btn-secondary" disabled={waiting} onClick={() => run("request-completion")}>Ask customer to confirm</button>
           </>
         )}
         {field && s === "completion_requested" && <button className="btn-primary" onClick={() => setModal("complete")}>Complete with OTP</button>}
         {field && b.payment_mode === "cash" && ["in_progress", "completion_requested"].includes(s) && !b.cash_collected && (
-          <button className="btn-secondary" onClick={() => run("cash-collected")}>Mark cash collected ({money(b.total)})</button>
+          <button className="btn-secondary" disabled={waiting} onClick={() => run("cash-collected")}>Mark cash collected ({money(b.total)})</button>
         )}
         {role === "customer" && s === "completion_requested" && <button className="btn-success" onClick={() => run("confirm-completion")}>Confirm work completed</button>}
         {role === "customer" && b.reschedule?.allowed && (
@@ -408,7 +429,7 @@ export default function BookingDetail() {
           )}
           {role !== "customer" && b.tip_paid && <div className="card text-sm">Customer tipped <b>{money(b.tip_paid)}</b> — pass it 100% to {b.coworkers[0]?.name || "the professional"}.</div>}
           <div className="card">
-            <h3 className="mb-3 font-semibold">Timeline</h3>
+            <h3 className="mb-3 font-semibold">Booking status</h3>
             <Timeline history={b.history} />
           </div>
         </div>
@@ -448,6 +469,7 @@ export default function BookingDetail() {
         <button className="btn-danger mt-3 w-full" disabled={!input.reason} onClick={() => run("reject", { reason: input.reason })}>Reject</button>
       </Modal>
       <Modal open={modal === "cancel"} onClose={() => setModal(null)} title="Cancel booking">
+        {cancelPreview.data?.reason && <p className="mb-1 text-sm text-slate-600">{cancelPreview.data.reason}</p>}
         {cancelPreview.data && <p className="mb-3 text-sm">Cancellation fee: <b>{money(cancelPreview.data.fee)}</b>{Number(b.amount_paid) > 0 && <> · Refund: <b>{money(cancelPreview.data.refund)}</b></>}</p>}
         {Number(cancelPreview.data?.pay_now) > 0 && (
           <p className="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Pay the fee now (online or UPI QR). The booking is cancelled as soon as the payment goes through.</p>
