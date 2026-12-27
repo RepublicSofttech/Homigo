@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @layer base {
+  html { scroll-padding-top: 5rem; } /* height of the fixed header, so it never covers a heading */
   body { @apply bg-slate-50 text-slate-800 antialiased; }
   h1, h2, h3 { @apply font-display tracking-tight; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-brand-600; }

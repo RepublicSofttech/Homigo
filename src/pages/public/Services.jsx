@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { X } from "lucide-react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, listOf } from "../../api/client";
 import ServiceCard from "../../components/ServiceCard";
+import { useLocation2 } from "../../context/LocationContext";
 import { Empty, PageHeader, SkeletonGrid } from "../../components/ui";
 import { usePageMeta } from "../../hooks/usePublic";
 
@@ -14,10 +16,11 @@ export default function Services() {
   const category = params.get("category") || "";
   const sort = params.get("sort") || "";
   const day = params.get("day") || ""; // picked on the home page, handed on to the booking page
+  const { location } = useLocation2();
   const cats = useQuery({ queryKey: ["categories"], queryFn: () => api.get("/categories/").then((r) => r.data) });
   const { data, isLoading } = useQuery({
-    queryKey: ["services", q, category],
-    queryFn: () => api.get(`/services/?page_size=100&q=${encodeURIComponent(q)}${category ? `&category=${category}` : ""}`).then((r) => listOf(r.data)),
+    queryKey: ["services", q, category, location.lat, location.lng],
+    queryFn: () => api.get(`/services/?page_size=100&lat=${location.lat}&lng=${location.lng}&q=${encodeURIComponent(q)}${category ? `&category=${category}` : ""}`).then((r) => listOf(r.data)),
   });
   const catName = (cats.data || []).find((c) => String(c.id) === category)?.name;
   usePageMeta(q ? `Search: ${q}` : catName || "All services", catName ? `Book verified ${catName.toLowerCase()} professionals near you on Homigo.` : undefined);
@@ -32,13 +35,17 @@ export default function Services() {
   const set = (k, v) => {
     const p = new URLSearchParams(params);
     v ? p.set(k, v) : p.delete(k);
+    if (k === "category") p.delete("q"); // a new category starts fresh: the old search word would hide its services
     setParams(p);
   };
+  const filtered = !!(q || category || sort);
+  const clear = () => setParams(day ? { day } : {});
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <PageHeader title={catName || "All services"} subtitle="Book verified professionals near you" />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <input key={q} className="input sm:max-w-xs" type="search" placeholder="Search services..." defaultValue={q} onKeyDown={(e) => e.key === "Enter" && set("q", e.target.value)} aria-label="Search services" />
+        {filtered && <button type="button" className="btn-secondary" onClick={clear}><X className="h-4 w-4" /> Clear filters</button>}
         <select className="input sm:ml-auto sm:w-52" value={sort} onChange={(e) => set("sort", e.target.value)} aria-label="Sort services">
           {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
@@ -54,7 +61,7 @@ export default function Services() {
         </div>
       </div>
       {!isLoading && sorted.length > 0 && <p className="mb-3 text-sm text-slate-500">{sorted.length} service{sorted.length > 1 ? "s" : ""}</p>}
-      {isLoading ? <SkeletonGrid /> : !data?.length ? <Empty title="No services found" text="Try another search word." /> : (
+      {isLoading ? <SkeletonGrid /> : !data?.length ? <Empty title="No services found" text={q ? `Nothing matches “${q}”${catName ? ` in ${catName}` : ""}.` : "Services are being added here."} action={filtered && <button className="btn-primary" onClick={clear}>Show all services</button>} /> : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {sorted.map((s) => <ServiceCard key={s.id} s={s} day={day} />)}
         </div>

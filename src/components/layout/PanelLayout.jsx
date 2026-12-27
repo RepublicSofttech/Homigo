@@ -1,9 +1,10 @@
-import { LogOut, Menu, X } from "lucide-react";
+import { Bell, LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import Avatar from "../Avatar";
 import { useAuth } from "../../context/AuthContext";
-import useNotificationPopup from "../../hooks/useNotificationPopup";
+import { useLive } from "../../hooks/useLive";
+import { Count } from "../ui";
 import Logo from "./Logo";
 import PageOutlet from "./PageOutlet";
 
@@ -11,7 +12,10 @@ export default function PanelLayout({ menu, title }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const nav = useNavigate();
-  useNotificationPopup(!!user);
+  const { unread, counts } = useLive();
+  const countFor = { "/partner/requests": counts.requests, "/partner/bookings": counts.bookings, "/coworker": counts.jobs, "/partner/notifications": unread, "/coworker/notifications": unread };
+  const inbox = menu.find((m) => m.to.endsWith("/notifications"))?.to;
+  const waiting = (counts.requests || 0) + (counts.bookings || 0) + (counts.jobs || 0);
   const Side = (
     <aside className="flex h-full w-64 flex-col border-r border-slate-200 bg-white">
       <div className="flex items-center justify-between px-5 py-4">
@@ -32,7 +36,7 @@ export default function PanelLayout({ menu, title }) {
               `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-50"}`
             }
           >
-            <Icon className="h-4 w-4" /> {label}
+            <Icon className="h-4 w-4" /> {label} <Count n={countFor[to]} className="ml-auto" />
           </NavLink>
         ))}
       </nav>
@@ -67,10 +71,17 @@ export default function PanelLayout({ menu, title }) {
       )}
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-white px-4 py-3 lg:hidden">
-          <button onClick={() => setOpen(true)} aria-label="Open menu">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="relative p-1">
             <Menu className="h-5 w-5" />
+            <Count n={waiting} className="absolute -right-2.5 -top-2" />
           </button>
           <Logo />
+          {inbox && (
+            <Link to={inbox} aria-label="Notifications" className="relative ml-auto mr-1 p-1">
+              <Bell className="h-5 w-5" />
+              <Count n={unread} className="absolute -right-2.5 -top-2" />
+            </Link>
+          )}
         </header>
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
           <PageOutlet />

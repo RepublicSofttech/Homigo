@@ -1,25 +1,27 @@
 import { Bell, LogOut, MapPin, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { SocialRail, SocialRow } from "../marketing/Social";
 import toast from "react-hot-toast";
 import Avatar from "../Avatar";
 import { homePathFor, useAuth } from "../../context/AuthContext";
 import { CITIES, useLocation2 } from "../../context/LocationContext";
-import { Modal } from "../ui";
-import useNotificationPopup from "../../hooks/useNotificationPopup";
+import { Count, Modal } from "../ui";
+import { useLive } from "../../hooks/useLive";
 import Logo from "./Logo";
 import MobileNav from "./MobileNav";
 import PageOutlet from "./PageOutlet";
 
-export function LocationPicker() {
+/** `plain` = text button for light backgrounds (home booking card); default = pill in the dark header. */
+export function LocationPicker({ plain }) {
   const { location, setLocation, detect } = useLocation2();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-xl border border-white/25 px-3 py-1.5 text-sm text-white transition-colors hover:bg-white/10">
-        <MapPin className="h-4 w-4 text-accent-500" />
+      <button type="button" onClick={() => setOpen(true)} aria-label={`Your area: ${location.name}. Change`} className={plain ? "inline-flex items-center gap-1 rounded-lg py-1 text-sm font-semibold text-slate-800" : "flex items-center gap-1 rounded-xl border border-white/25 px-3 py-1.5 text-sm text-white transition-colors hover:bg-white/10"}>
+        <MapPin className={`h-4 w-4 ${plain ? "text-brand-600" : "text-accent-500"}`} />
         <span className="max-w-[140px] truncate">{location.name}</span>
+        {plain && <span className="ml-1 text-brand-600 underline underline-offset-2">Change</span>}
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Select your location">
         <button
@@ -52,12 +54,11 @@ export function LocationPicker() {
 }
 
 function UnreadBell() {
-  const count = useNotificationPopup(true);
-  const data = { count };
+  const { unread } = useLive();
   return (
     <Link to="/notifications" className="relative rounded-lg p-2 transition-colors hover:bg-white/10" aria-label="Notifications">
       <Bell className="h-5 w-5" />
-      {data?.count > 0 && <span className="absolute right-1 top-1 h-4 min-w-4 rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{data.count}</span>}
+      <Count n={unread} className="absolute -right-1 -top-1" />
     </Link>
   );
 }
@@ -66,6 +67,13 @@ export default function PublicLayout() {
   const { user, logout } = useAuth();
   const nav = useNavigate();
   const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const { pathname } = useLocation();
   const onLoginPage = /^\/(staff\/)?login\/?$/.test(pathname);
   const links = [
@@ -76,7 +84,7 @@ export default function PublicLayout() {
   ];
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 bg-hero text-white">
+      <header className={`sticky top-0 z-40 border-b bg-hero text-white transition-[border-color,box-shadow] duration-200 ${scrolled ? "border-white/20 shadow-lg" : "border-transparent"}`}>
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <Logo dark />
           <div className="hidden sm:block">

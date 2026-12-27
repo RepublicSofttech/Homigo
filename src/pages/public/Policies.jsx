@@ -39,7 +39,7 @@ function LegalLayout({ title, intro, sections }) {
         </aside>
         <article className="min-w-0 space-y-8 rounded-2xl bg-white p-6 ring-1 ring-slate-200 sm:p-10">
           {sections.map((s, i) => (
-            <section key={s.title} id={`s${i + 1}`} className="scroll-mt-24">
+            <section key={s.title} id={`s${i + 1}`}>
               <h2 className="text-lg font-bold text-slate-900">{i + 1}. {s.title}</h2>
               <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-slate-700">{s.body}</div>
             </section>

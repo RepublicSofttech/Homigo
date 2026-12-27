@@ -29,6 +29,16 @@ export default function ProcessStage({ steps, heading, center, cta, more, visual
           <button type="button" onClick={skip} className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-white/10">Skip steps</button>
         </div>
 
+        {n <= 4 && (
+          <ol className="mx-auto hidden w-full max-w-6xl grid-cols-4 gap-3 px-4 pt-5 lg:grid">
+            {steps.map(([, t], i) => (
+              <li key={t}>
+                <button type="button" onClick={() => jump(i)} className={`w-full border-t-2 pt-2 text-left text-sm font-semibold transition-colors ${i <= active ? "border-accent-500" : "border-white/25"} ${i === active ? "text-accent-500" : "text-white"}`}>{i + 1}. {t}</button>
+              </li>
+            ))}
+          </ol>
+        )}
+
         <div className={`mx-auto grid min-h-0 w-full max-w-6xl flex-1 content-center items-center gap-4 px-4 lg:gap-10 ${visuals ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,.95fr)_minmax(0,.9fr)]" : "lg:grid-cols-2"}`}>
           {/* Wheel */}
           <div className="relative mx-auto aspect-square w-[min(66vw,32vh)] [@media(max-height:700px)]:w-[min(50vw,25vh)] lg:!w-full lg:max-w-[min(480px,68vh)]">

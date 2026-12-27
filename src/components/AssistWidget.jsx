@@ -43,12 +43,12 @@ export default function AssistWidget() {
         },
         navigate: (path) => ref.current.navigate(path),
       });
-      // Phones have a bottom bar (MobileNav), so lift the chat button above it.
+      // Phones have a bottom bar (MobileNav), so lift the chat button above it. On desktop keep only a small round button.
       const shadow = window.HomigoAssist?.shadow;
       if (shadow && !shadow.querySelector("[data-homigo]")) {
         const st = document.createElement("style");
         st.dataset.homigo = "";
-        st.textContent = "@media (max-width:767px){.launcher{bottom:calc(84px + env(safe-area-inset-bottom))}}";
+        st.textContent = "@media (max-width:767px){.launcher{bottom:calc(84px + env(safe-area-inset-bottom))}}@media (min-width:768px){.tip{display:none}.launcher{width:52px;height:52px}}";
         shadow.appendChild(st);
       }
     };

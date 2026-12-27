@@ -13,6 +13,12 @@ export function Badge({ status, children }) {
   );
 }
 
+/** Red count on menus and icons. Nothing at 0. */
+export function Count({ n, className = "" }) {
+  if (!n) return null;
+  return <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold tabular-nums text-white ${className}`} aria-label={`${n} new`}>{n > 99 ? "99+" : n}</span>;
+}
+
 export function Spinner({ className = "" }) {
   return <Loader2 className={`h-5 w-5 animate-spin text-brand-600 ${className}`} />;
 }
