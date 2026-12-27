@@ -35,7 +35,7 @@ function WaitCard({ booking, at, onEnd }) {
   const n = booking.searching?.partners_notified || 0;
   return (
     <div className="card flex items-center gap-4 border-amber-200 bg-amber-50" role="status">
-      <span className={`flex h-16 min-w-16 shrink-0 items-center justify-center rounded-full bg-white px-2 font-display text-xl font-bold tabular-nums ring-4 ${left < 20 ? "text-red-600 ring-red-200" : "text-amber-800 ring-amber-300"}`}>{left ? clock(left) : "…"}</span>
+      {booking.seconds_left != null && <span className={`flex h-16 min-w-16 shrink-0 items-center justify-center rounded-full bg-white px-2 font-display text-xl font-bold tabular-nums ring-4 ${left < 20 ? "text-red-600 ring-red-200" : "text-amber-800 ring-amber-300"}`}>{left ? clock(left) : "…"}</span>}
       <div className="text-sm">
         <p className="text-base font-semibold text-amber-950">{direct ? `Waiting for ${booking.partner_name} to accept` : "Finding another professional near you"}</p>
         <p className="text-amber-900">{direct

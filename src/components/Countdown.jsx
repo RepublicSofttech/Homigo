@@ -13,7 +13,7 @@ export function useSecondsLeft(seconds, at, onEnd) {
     const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
   }, []);
-  const over = left === 0;
+  const over = left === 0 && seconds != null; // null: the server gave no limit
   useEffect(() => {
     if (!over || !cb.current) return undefined;
     cb.current(); // time is up: ask the server what happened, until it says something new
@@ -27,6 +27,7 @@ export const clock = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(
 
 export default function Countdown({ seconds, at, onEnd, className = "" }) {
   const left = useSecondsLeft(seconds, at, onEnd);
+  if (seconds == null) return null;
   return (
     <span className={`inline-flex items-center gap-1 text-sm font-semibold tabular-nums ${left < 20 ? "text-red-600" : "text-amber-700"} ${className}`}>
       <Clock className="h-4 w-4" aria-hidden="true" /> {left ? clock(left) : "Time over"}
